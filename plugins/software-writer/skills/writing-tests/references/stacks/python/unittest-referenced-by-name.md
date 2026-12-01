@@ -1,6 +1,6 @@
 # `unittest`: Referenced by name, not by call
 
-A plain-name search for a caller finds none of these; deleting one of them requires removing the name reference too.
+Use the active loader and discovery start directory/pattern (default `test*.py`), explicit suites and `load_tests` where present. Start at runnable `TestCase` tests and applicable module, class and case lifecycle callbacks; follow their helper calls.
 
 - `setUp`, `tearDown`, `setUpClass`, `tearDownClass`, and `test*` methods are called by the runner by name convention.
-- `mock.patch("pkg.module.Name")` names a production symbol by string; it is a test-only reference.
+- `mock.patch("pkg.module.Name")` names a production symbol by string; a patch in a test is a test-side reference.

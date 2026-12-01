@@ -1,3 +1,3 @@
 # PHP: PHPUnit
 
-Table construct: the `#[DataProvider('providerName')]` attribute on the test method, naming a `public static` provider whose string keys name the cases.
+Table construct: read the installed `phpunit/phpunit` version from runner `--version` output or its resolved Composer lock entry. Use `#[DataProvider('providerName')]` on the test method for versions that support attributes, naming a `public static` provider; or `@dataProvider providerName` for PHPUnit 9, naming a public provider. In either form, string keys name the cases.

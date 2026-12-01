@@ -1,6 +1,6 @@
 ---
 name: sweeping-dead-code
-version: 3.0.0
+version: 3.1.0
 description: Use when the user explicitly asks to find, list, audit, or sweep unused or dead code across a path, the repository, or a branch. Reports only and never edits code. Do NOT activate during implementation work; writing-code handles code an edit orphans.
 ---
 
@@ -28,9 +28,9 @@ digraph sweeping_dead_code {
     "Step 4: Run installed tools read-only" [shape=box];
     "Step 5: Collect evidence and classify" [shape=box];
     "Step 6: Refute dead and test-only candidates" [shape=box];
-    "Refutation found a live reference?" [shape=diamond];
+    "Refutation changed the evidence?" [shape=diamond];
     "Step 7: Check coverage" [shape=box];
-    "Every ledger entry has a final class?" [shape=diamond];
+    "Every row classified with evidence and required refutation?" [shape=diamond];
     "Step 8: Report" [shape=box];
     "Done" [shape=doublecircle];
 
@@ -38,12 +38,12 @@ digraph sweeping_dead_code {
     "Scope stated?" -> "Step 2: Detect stacks and load references" [label="yes"];
     "Scope stated?" -> "Ask for the scope" [label="no"];
     "Ask for the scope" -> "Step 2: Detect stacks and load references";
-    "Step 2: Detect stacks and load references" -> "Step 3: Enumerate definitions into the ledger" -> "Step 4: Run installed tools read-only" -> "Step 5: Collect evidence and classify" -> "Step 6: Refute dead and test-only candidates" -> "Refutation found a live reference?";
-    "Refutation found a live reference?" -> "Step 5: Collect evidence and classify" [label="yes: add the reference, clear classes, re-mark"];
-    "Refutation found a live reference?" -> "Step 7: Check coverage" [label="no"];
-    "Step 7: Check coverage" -> "Every ledger entry has a final class?";
-    "Every ledger entry has a final class?" -> "Step 5: Collect evidence and classify" [label="no"];
-    "Every ledger entry has a final class?" -> "Step 8: Report" [label="yes"];
+    "Step 2: Detect stacks and load references" -> "Step 3: Enumerate definitions into the ledger" -> "Step 4: Run installed tools read-only" -> "Step 5: Collect evidence and classify" -> "Step 6: Refute dead and test-only candidates" -> "Refutation changed the evidence?";
+    "Refutation changed the evidence?" -> "Step 5: Collect evidence and classify" [label="yes: correct evidence, clear classes, re-mark"];
+    "Refutation changed the evidence?" -> "Step 7: Check coverage" [label="no"];
+    "Step 7: Check coverage" -> "Every row classified with evidence and required refutation?";
+    "Every row classified with evidence and required refutation?" -> "Step 5: Collect evidence and classify" [label="no"];
+    "Every row classified with evidence and required refutation?" -> "Step 8: Report" [label="yes"];
     "Step 8: Report" -> "Done";
 }
 ```
@@ -63,6 +63,8 @@ Never enumerate a path in `sweep.exclude`; default if not otherwise stated: depe
 ### Step 2: Detect stacks and load references
 
 Detect the stacks in scope from file extensions and manifests. Detect `bash` from `.sh`, `.bash` and `.bats` files and from extensionless files whose first line is a `#!` naming `sh` or `bash`; a `.bats` file also detects the `bats` framework. Detect `python` from `*.py` files and from extensionless files whose first line is a `#!` naming `python`. `project.stacks` overrides detection; default if not otherwise stated: detect from files and project signals.
+
+Identify all applicable test frameworks from project test commands (including CI), manifests, runner configuration and test imports or registrations. Check coexisting runners and suites, including outside the sweep scope when their tests could reference an in-scope definition. Do not select one framework per stack.
 
 For each stack (`bash`, `go`, `php`, `python`, `typescript`), load `references/tools/<stack>.md` and `references/stacks/<stack>/indirect-references.md`. For each detected test framework, load `references/stacks/<stack>/<framework>-referenced-by-name.md`:
 
@@ -88,9 +90,12 @@ Write the ledger as JSON Lines to `${TMPDIR:-/tmp}/sweeping-dead-code-<timestamp
 | `stack` | the stack |
 | `kind` | `file`, `type`, `function`, `method`, `constant`, `variable`, `member` (enum cases, namespace members, and properties), or `dependency` (a declared package dependency) |
 | `name`, `file`, `line` | the definition |
+| `definition_side`, `side_evidence` | `production`, `test` or `unknown`, with the source location and reason |
 | `class` | null |
 | `references` | empty list |
 | `evidence` | empty list of strings |
+
+Determine the side from what the definition belongs to: production implementation, a discovered test, or code provided for the test harness (fixtures, helpers and setup). Use the active runner configuration and the framework reference, including for mixed files. Being imported by a test or sharing its directory does not turn production code into test support. Record `unknown` when the evidence does not settle the side. Keep side separate from whether anything calls the definition.
 
 Each stack gets the `file` rows its tool reference defines; an executable file gets no `file` row. State the ledger path in the conversation.
 
@@ -108,54 +113,51 @@ Before each run:
 
 After each run, record the fingerprint again. When the two differ, stop the sweep: report the tool, the command, and the paths that changed, and run no further tool. Restore nothing; the user decides. The guard does not cover git-ignored files.
 
-Read findings from the tool's parsed output, never from its exit code. Treat a tool finding as evidence for a ledger row, never as a verdict. A finding with no matching row is not a row.
+Read findings from the tool's parsed output, never from its exit code. Attach the tool and source location to the matching row without changing its definition side or treating the finding as a verdict. A finding with no matching row is not a row.
 
 ### Step 5: Collect evidence and classify
 
 For every row without a final class, search the scope and the whole repository for:
 
 - the plain name, excluding the definition itself;
-- every form in the stack's indirect-references file;
+- every applicable stack indirect form and framework discovery, registration or named-reference form;
 - non-code files: configuration, manifests, templates, CI workflows, documentation that a tool consumes.
 
-Record each reference in the row's `references` list as `{file, line, side, from}`. `side` is `production` or `test`; the framework's referenced-by-name file lists the test-side forms. `from` is the `id` of the innermost ledger row whose definition encloses the reference — for top-level code in a file that has a `file` row, that row — or `root` when no ledger row encloses it (configuration, templates, CI, top-level code of an executable script, files outside the scope).
+Record each reference as `{file, line, side, from}`. Identify its source as production, test or unknown from the referencing code, not the target or the filename alone. `from` is the enclosing caller (ledger id where available), not the file that contains a dormant function. Trace callers outside the ledger as needed without adding counted rows. Use `root` only for an evidenced entry, recording the invocation, discovery or configuration that makes it one.
 
-Mark first, then classify.
+**Mark two sets.** Start production traversal at published production surfaces (public library API, manifest entry, route, command, documented CLI flag or production framework entry), actual executable entry code and production entry points in `sweep.entry_points` (default: none). Combine test paths from all project-supported invocations. A single filtered run cannot establish that an omitted test never runs. Start at executed collection and setup code, then follow callbacks, hooks and bodies that can execute in at least one supported invocation. Follow argument evaluation and any suite-definition function the runner invokes during collection, even for a skipped suite. Do not follow a deferred test body that no supported invocation runs. If selection or execution depends on an unresolved condition, mark the affected path uncertain. Record root evidence even when the entry itself has no ledger row. Follow calls, loads, registrations and named references transitively from each set, preserving the originating root side as a path crosses into production implementation. A load reaches a file's executed top level, not every definition in it. A reference from an unmarked helper or cycle marks nothing.
 
-**Roots.** A row is `published` when it is a library's public API, an entry file (a `package.json` `main`, `bin`, or `exports` target, a Python `__main__` module or `[project.scripts]` target, a PHP front controller), an entry point the framework calls by convention, a route, a command, a documented CLI flag, or a name in `sweep.entry_points` (default if not otherwise stated: none). Published rows are roots, and so is every row with a production reference whose `from` is `root`.
+**Uncertain paths.** For unresolved dynamic forms (computed names, imports or calls), bound the possible targets by receiver, directory, literal prefix or suffix, or by kind if nothing narrower is known. Carry uncertainty through their downstream references. Check production dynamic forms even inside unmarked code. Record ambiguity about a definition, reference source or runner discovery with its location; do not promote an ambiguous edge to a confirmed path.
 
-**Reachability.** A row is reachable when a root reaches it through production references (`from` pointing at a reachable row). Rows that reference only each other and no root are unreachable.
-
-**Uncertain seeds.** A dynamic form from the indirect-references file (a computed `getattr`, a string-built call, a dynamic import) anywhere in production code — inside a reachable row, an unreachable row, or `root` code — makes every unreachable row it could reach an uncertain seed. Narrow the reach as far as the static facts allow: the receiver's type for an attribute lookup, the module or directory of an import base, the literal prefix or suffix of a built name. With nothing to narrow it, the reach is every unreachable row of the kind the form can reach (methods and attributes, functions, files) in the scope. Every unreachable row reachable from an uncertain seed through production references is uncertain too, naming the seed.
-
-Then assign one class per row:
+Assign one class per row, in order:
 
 | Class | Rule |
 |---|---|
-| `published` | The row is a published surface (see Roots). |
-| `live` | Reachable from a root through production references. |
-| `uncertain` | Not reachable, and an uncertain seed or reachable from one. The row names the dynamic form with its `file:line`, and the seed when it is not the row itself. |
-| `test-only` | Not reachable, not uncertain, and at least one test reference. |
-| `dead` | Not reachable, not uncertain, and no test reference. |
+| `uncertain` | Definition side is unknown. Record what would settle it. |
+| `published` | Published production surface. Test discovery is not publication. |
+| `live` | Production-reached, or test-side and test-reached. |
+| `uncertain` | An unresolved path could change the remaining verdict; name the source and affected path. |
+| `test-only` | Production definition with a confirmed test path but no production path. |
+| `dead` | Neither traversal reaches the definition. Keep its side. |
 
 ### Step 6: Refute dead and test-only candidates
 
 Send every `dead` and `test-only` row to an independent refutation before it can be reported. Spawn one fresh subagent per batch of `sweep.refutation_batch_size` rows (default if not otherwise stated: 10) with the prompt from `references/refutation-prompt.md`, filled in with the rows, the stack's indirect-references file content, and the framework's referenced-by-name file content. Do not pass the evidence collected in Step 5. When the host cannot spawn subagents, run the refutation in the session and mark every row refuted in the session "refutation not independent" in the report.
 
-For a row the refutation shows reachable, add the reference to its `references`, set its `class` to null, and set every other row's `class` to null too; then return to Step 5, which re-marks reachability from the roots. Rows already refuted keep their refutation result and are not sent to refutation again unless their class changes. A row that survives keeps its class and records "refutation: none found" in `evidence`.
+When refutation supplies new side, root, path or uncertainty evidence, correct the ledger, clear all classes and repeat Step 5. Retain refutation results only for unchanged claims (side and class). For each surviving candidate record the searches and “refutation: none found”.
 
 ### Step 7: Check coverage
 
-Count ledger rows and rows with a final class. Every row needs a class, and every `dead` and `test-only` row needs a refutation result. Return to Step 5 on any gap.
+Count ledger rows and rows with a final class. Every row needs a definition side with source evidence and a final class justified by its root path, uncertainty or unsuccessful searches, and every `dead` and `test-only` row needs a refutation result. Return to Step 5 on any gap.
 
 ### Step 8: Report
 
 Report in the conversation, in this order:
 
 1. Scope, stacks, tools run (with the exact commands) and tools skipped or declined (with the reason), ledger path, both coverage counts with the note that coverage counts the definitions the Step 3 patterns found — a definition form no pattern matches is not in the ledger — and the note that the write guard does not cover git-ignored files.
-2. `dead` rows: `file:line — kind name — searches that came back empty — tool that flagged it, if any — refutation result`.
-3. `test-only` rows, same columns plus the test files that reference them.
-4. `uncertain` rows with the dynamic form that blocks a verdict.
+2. `dead` rows: definition side and its evidence, `file:line`, kind and name, searches for root paths (including any callers that were themselves unreachable), tool finding if any, and refutation result.
+3. `test-only` production rows, same columns plus the test-root path and its source locations.
+4. `uncertain` rows with side evidence and the unresolved source or path that blocks a verdict.
 5. `published` rows, one line each.
 6. Forms left unchecked (stacks or frameworks without reference files).
 

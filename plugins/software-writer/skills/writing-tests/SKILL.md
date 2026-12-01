@@ -1,12 +1,12 @@
 ---
 name: writing-tests
-version: 3.0.0
-description: Use when authoring, editing, or reviewing an automated test — any change to a test file or its fixtures.
+version: 3.1.0
+description: Use when authoring, editing, deleting, or reviewing automated tests, individual cases, or their fixtures.
 ---
 
 # Writing Tests
 
-Where an existing test diverges from a rule below, the rule wins — fix the test, do not copy the divergence.
+Apply the checks to each test or case you judge, including unchanged tests in a review. In review, report findings and proposed changes without editing or mutating files unless edits are authorized. Do not copy a failing pattern into new tests.
 
 ## Workflow
 
@@ -19,50 +19,28 @@ Both checks default to no-op. When earlier context contains no matching section 
 
 ```dot
 digraph writing_tests {
-    "Start" [shape=doublecircle];
-    "Step 1: Detect stack and framework" [shape=box];
-    "Step 2: Identify the single behavior" [shape=box];
-    "Observable on the public API?" [shape=diamond];
-    "Production code wants the seam regardless?" [shape=diamond];
-    "Introduce the seam in production code first" [shape=box];
-    "Reframe at a public surface or delete" [shape=octagon, style=filled, fillcolor=red];
-    "Step 3: Source the arrange data" [shape=box];
-    "Step 4: Structure the body" [shape=box];
-    "Step 5: Guard independence" [shape=box];
-    "Step 6: Final quality gate" [shape=box];
-    "Restored file matches the saved diff?" [shape=diamond];
-    "Stop: report the failed restore to the caller" [shape=octagon, style=filled, fillcolor=red];
-    "Removing the code under test leaves every output unchanged on every input?" [shape=diamond];
-    "All checks pass?" [shape=diamond];
-    "Subject has a production caller or is an entry point?" [shape=diamond];
-    "Test new, or its subject changed in this edit?" [shape=diamond];
-    "Arrange needs a state no production caller produces?" [shape=diamond];
-    "Stop: report the dead- or redundant-code candidate to the caller" [shape=octagon, style=filled, fillcolor=red];
-    "Done" [shape=doublecircle];
-
-    "Start" -> "Step 1: Detect stack and framework" -> "Step 2: Identify the single behavior" -> "Test new, or its subject changed in this edit?";
-    "Test new, or its subject changed in this edit?" -> "Subject has a production caller or is an entry point?" [label="yes"];
-    "Test new, or its subject changed in this edit?" -> "Observable on the public API?" [label="no"];
-    "Subject has a production caller or is an entry point?" -> "Observable on the public API?" [label="yes"];
-    "Subject has a production caller or is an entry point?" -> "Stop: report the dead- or redundant-code candidate to the caller" [label="no"];
-    "Observable on the public API?" -> "Step 3: Source the arrange data" [label="yes"];
-    "Observable on the public API?" -> "Production code wants the seam regardless?" [label="no"];
-    "Production code wants the seam regardless?" -> "Introduce the seam in production code first" [label="yes"];
-    "Production code wants the seam regardless?" -> "Reframe at a public surface or delete" [label="no"];
-    "Introduce the seam in production code first" -> "Step 3: Source the arrange data";
-    "Reframe at a public surface or delete" -> "Step 2: Identify the single behavior";
-    "Step 3: Source the arrange data" -> "Arrange needs a state no production caller produces?";
-    "Arrange needs a state no production caller produces?" -> "Step 4: Structure the body" [label="no"];
-    "Arrange needs a state no production caller produces?" -> "Stop: report the dead- or redundant-code candidate to the caller" [label="yes"];
-    "Step 4: Structure the body" -> "Step 5: Guard independence" -> "Step 6: Final quality gate" -> "Restored file matches the saved diff?";
-    "Restored file matches the saved diff?" -> "Stop: report the failed restore to the caller" [label="no"];
-    "Restored file matches the saved diff?" -> "Removing the code under test leaves every output unchanged on every input?" [label="yes"];
-    "Removing the code under test leaves every output unchanged on every input?" -> "Stop: report the dead- or redundant-code candidate to the caller" [label="yes"];
-    "Removing the code under test leaves every output unchanged on every input?" -> "All checks pass?" [label="no"];
-    "All checks pass?" -> "Done" [label="yes"];
-    "All checks pass?" -> "Step 2: Identify the single behavior" [label="no: redundant case, coverage gap, or no realistic change fails the test"];
-    "All checks pass?" -> "Step 3: Source the arrange data" [label="no: guard-clause gap or expected value holds before the act"];
-    "All checks pass?" -> "Step 4: Structure the body" [label="no: test passes without the behavior or name claim unasserted"];
+    node [shape=box];
+    start [shape=doublecircle,label="Start per subject"]; done [shape=doublecircle,label="Done for this subject"];
+    stack [label="1. Detect stack and framework"]; classify [label="2. Trace subject, callers and public contract"];
+    policy [shape=diamond,label="Subject matches project skip policy?"]; skip [label="Report policy and uncovered behavior"];
+    subject [shape=diamond,label="Subject and test access?"]; stop [label="Report candidate and evidence; write no test"];
+    behavior [shape=diamond,label="Behavior observable through a public surface?"]; seam [shape=diamond,label="Independently needed production seam?"];
+    introduce [label="Introduce the authorized production seam"]; data [label="3. Source arrange data"]; reachable [shape=diamond,label="Production path reaches state?"];
+    body [label="4. Structure body and choose independent oracle"]; independence [label="5. Guard independence"]; gate [shape=diamond,label="6. Quality checks?"];
+    deletion [shape=diamond,label="Existing test or case proposed for deletion?"]; preserve [shape=diamond,label="Loss of a necessary control, invariant or regression check?"];
+    proof [shape=diamond,label="Claim duplicate coverage?"]; survivor [label="Verify named survivor fails targeted mutation"];
+    verified [shape=diamond,label="Mutation result?"]; cleanup [label="Check remaining detectors; clean test dependencies and report drift"];
+    halt [shape=octagon,style=filled,fillcolor=red,label="Stop workflow; report failed restoration"];
+    start -> stack -> classify -> policy; policy -> skip [label="yes: routine new test"]; skip -> done;
+    policy -> subject [label="no, explicit request, or existing test (report match in review)"];
+    subject -> behavior [label="unknown: report unresolved access; judge behavior"]; subject -> stop [label="dead production candidate"]; subject -> classify [label="test-defined helper: reframe at real subject"]; subject -> behavior [label="live or entry point; reframe test-only export at live caller"];
+    stop -> deletion; behavior -> data [label="yes; check existing seams, keep real boundaries including filesystem"]; behavior -> seam [label="no"];
+    seam -> done [label="needed but unauthorized: propose and defer test"]; seam -> introduce [label="needed and authorized"]; introduce -> data; seam -> deletion [label="no public behavior to test"];
+    data -> reachable; reachable -> body [label="yes"]; reachable -> stop [label="no: recommend removal or retention for narrowing"]; reachable -> done [label="unresolved: report unknown reachability"];
+    body -> independence -> gate; gate -> done [label="pass"]; gate -> done [label="report-only repair: recommend change"]; gate -> classify [label="authorized: reframe or add coverage"]; gate -> data [label="authorized: isolate guard"]; gate -> body [label="authorized: repair assertion"]; gate -> deletion [label="remove or consolidate"]; gate -> stop [label="redundant production code"]; gate -> halt [label="restore failed"];
+    deletion -> done [label="no"]; deletion -> preserve [label="yes"]; preserve -> done [label="yes: keep or replace first"]; preserve -> proof [label="no"];
+    proof -> done [label="duplicate proof unavailable: keep and report"]; proof -> survivor [label="yes: authorized and safe to run"]; survivor -> verified; verified -> halt [label="restore failed"]; verified -> done [label="restored, wrong or no failure: keep and report"]; verified -> cleanup [label="restored, survivor caught defect"];
+    proof -> cleanup [label="no: nonbehavior or explicit coverage loss"]; cleanup -> done [label="delete only if authorized and checks pass; otherwise report"];
 }
 ```
 
@@ -86,15 +64,16 @@ When the detected framework has no reference file, apply the universal rules plu
 
 ### Step 2: Identify the single behavior
 
-Articulate the behavior in one sentence using business language. The test name is a paraphrase of that sentence, not of the implementation. If the sentence contains "and", write two tests. If it names an implementation choice (which dependency was called, internal call order, algorithmic decomposition), there is no test to write.
+Trace each test's subject, even when reviewing a test nobody changed. Search its name and `references/stacks/<stack>/indirect-references.md` for production callers and declared entry points (published APIs, routes, commands, framework registrations). Trace the symbol and its export separately. Discount test-side references, including the forms in `references/stacks/<stack>/<framework>-referenced-by-name.md`. Where a reference is unavailable, check names, configuration and manifests and report unchecked forms.
 
-When the test is new, or its subject changed in the current edit, confirm the subject has a production caller before writing anything: a non-test reference, found by searching the plain name and the forms listed in `references/stacks/<stack>/indirect-references.md` (for a stack without that file, the plain name plus configuration and manifest files, and the report names the forms left unchecked), or a declared entry point — a published package's public API, a route, a command, a handler the framework calls by convention. References from test files do not count; `references/stacks/<stack>/<framework>-referenced-by-name.md` lists the test-side forms that name production code without calling it. When neither exists, write no test: stop and report the subject as a dead-code candidate to the user, or to the workflow that invoked this skill, with the searches that came back empty. This skill never deletes production code: the only production change it leaves in place is a seam introduced in this step, and the Step 6 falsifiability check's temporary removal is restored and verified against the saved `git diff -- <file>` output before the workflow continues.
+`tests.skip_subjects` lists project-defined subject path patterns or subject kinds; default: empty. Match any entry against the production subject, never the test path. Match path globs against the full slash-separated path relative to the project root: `*` stays within one segment; `**` spans segments. Match a subject kind by the observable criteria the project defines. For a routine new test, continue authoring when no entry matches or a match is uncertain. On a confirmed match, decline the new test and report the matched policy and the behavior left uncovered. An explicit request to test that subject overrides the skip, not the remaining quality checks. Continue repairs, edits and deletion checks on existing tests regardless of a match. In review, report the match and continue judging the existing test; do not delete it on policy alone. Do not infer skip policy from cost.
 
-This skill takes the classicist position: verify state through the public API, use real collaborators unless they are awkward to stand up, and reserve test doubles for genuine boundaries (network, clock, external processes).
+- If dynamic access (such as a computed attribute name) or missing evidence leaves a possible caller unresolved, report what could not be traced. Do not classify the subject as dead, recommend deletion or decline an explicitly requested test on that basis. Continue judging observable behavior and apply the remaining checks.
+- No production caller or declared entry point: report the dead-code candidate and the searches performed. Preserve declared entry points even without local callers.
+- Production uses the helper internally but only tests need its export: report the unnecessary export, not a dead helper. Exercise the behavior through the live caller.
+- Subject defined in test code: do not count tests of the helper itself as coverage of production. Exercise the real subject instead. Do not report the test helper as dead production code.
 
-When the behavior is real but not observable through the current public API, the workflow branches three ways: introduce a production-code seam so the behavior becomes observable through it — but only when production code wants the injection point regardless of testability; reframe the test at an existing public surface that already exhibits the behavior; or delete the candidate as implementation detail.
-
-Load `references/behavior.md` to classify the candidate against the do-test / don't-test lists, the carve-outs, the four seam patterns, and the single-behavior signs.
+Name one observable behavior. Load `references/behavior.md` to distinguish a public outcome from an implementation detail. Inspect existing injection points as well as proposed ones: for an in-process double with no independent production need for the seam, report both the double and the seam; exercise the real collaborator. Retain genuine boundaries (network, clock, filesystem, external processes); use a temporary directory when real filesystem behavior matters. Reframe at a live public surface before considering a new seam. If production independently needs a new seam, introduce it only with production-edit authorization. Without it, propose the seam and defer the test; do not write against a nonexistent API. Never delete production code here. If no public behavior remains, decline a new test or send the existing test or case to the Step 6 deletion branch.
 
 ### Step 3: Source the arrange data
 
@@ -102,7 +81,7 @@ Choose one source from the acceptable sources in `references/data.md`. A project
 
 `tests.scale_gating` names the project's pattern for production-scale gated tests; default if not otherwise stated: none — do not invent a gated tier.
 
-When the arrange must construct a state no production caller can produce — an argument every caller rules out, a flag no caller sets, an error the dependency never raises — the branch under test is dead, or the test reaches past the public behavior. Do not build the fixture: stop and report the branch to the user, or to the invoking workflow, naming the callers checked. The production-code rule in Step 2 applies.
+Trace a guard's inputs through the real subject and its production callers, including untyped external inputs. A cast that bypasses a type or a mock of the subject itself is a reason to check reachability, not proof either way. Cover a reachable guard using a real input path. If no production path reaches it, report the callers and recommend deleting the guard, or retaining it untested if required for type narrowing. Do not manufacture a fixture. If reachability remains uncertain, report what is unknown rather than calling the guard dead.
 
 Load `references/data.md` for the acceptable and flagged sources, the external-tool stub rule, the helper rule, and the scale-gating pairing.
 
@@ -110,7 +89,7 @@ Load `references/data.md` for the acceptable and flagged sources, the external-t
 
 Pick the shape: an arrange/act/assert body, or a table-driven / parametrized case (the table construct the framework reference names).
 
-Assertion scope: multiple assertions are acceptable only when they verify one logical behavior — unrelated claims in one body are Assertion Roulette. Assertion strength: assert the behavior, not volatile exact counts or generated-output snapshots; exact values that are part of a specification stay exact.
+Assertion scope: multiple assertions are acceptable only when they verify one logical behavior — unrelated claims in one body are Assertion Roulette. Assertion strength: assert the behavior, not volatile exact counts or generated-output snapshots; source specified expectations independently of the implementation. If the contract says 60 and production returns 59, expect 60 and report the defect; do not pin 59 unless explicitly characterizing current behavior.
 
 Load `references/shape.md` for the AAA rule, the conditional-logic carve-outs, the one-outcome rule, refusal assertions, and the CLI-output rules.
 
@@ -124,16 +103,19 @@ Load `references/independence.md` for the leak vectors, the scoped-restore rule,
 
 ### Step 6: Final quality gate
 
-Run four checks after the body is drafted:
+Check the drafted or reviewed test against the following:
 
-**Redundancy.** Every case (table row, parametrized case) and every top-level test covers a unique code path, boundary value, or a regression a later change can reintroduce through the public behavior. Key on why the case exists, not on what the input looks like. Before consolidating a case, run the preservation check against the indicator table in `references/behavior.md`; a case with any listed indicator stays when the regression it cites can come back through the public behavior. When a case or test is deleted, delete the data provider, fixture, or helper only it referenced; `references/stacks/<stack>/<framework>-referenced-by-name.md` lists the forms that reference test code by name.
+- **Redundancy.** Identify the distinct boundary, invariant or regression each case protects. For any proposed removal or consolidation, including a single parameter row, use the deletion branch below.
+- **Guard isolation.** Follow the sequential-guard check in `references/behavior.md`. Fix an earlier short circuit in the arrange, not in the expectation.
+- **Falsifiability.** Name the realistic defect the test detects. Verify that every claim in the name is asserted. For a state change, distinguish the result from the pre-act state; for absence, show the detector can observe a real occurrence. With edit permission, run the passing test, temporarily break the behavior, require failure for the intended reason and verify restoration as below. In review without edit permission, report missing evidence rather than claiming an unrun check. If removing production logic changes nothing on any reachable input, report the redundant-code candidate and the path providing the same behavior; do not remove production code.
+- **Coverage.** Cover each reachable guard, refusal, option, default and blocking rule added or changed. Test what an omitted registration does to a caller rather than asserting two tables match (`references/behavior.md`). Reframe missing behavior at Step 2, fix the arrange at Step 3 or correct weak assertions at Step 4. In report-only review, report the recommended repair and finish judging that test without entering an edit loop.
 
-**Guard-clause isolation.** When the test targets one early-return in a function with multiple sequential guards, run the guard-clause procedure in `references/behavior.md`.
+#### Deletion branch
 
-**Falsifiability.** The test fails when the behavior is removed: save the output of `git diff -- <file>` for the production file, delete the guard or revert the line under test, run the test, expect a failure, restore the code, and confirm that `git diff -- <file>` matches the saved output before continuing; when it does not, stop and report the failed restore to the user, or to the invoking workflow, naming the file. The expected value does not already hold before the act. Every claim in the test name is asserted. A realistic change, not only a deliberate edit of the asserted value or a bug in the underlying tool, can make the test fail.
+Use this branch before deleting or recommending deletion of any existing test or case, whatever step identified it. Leave removal of tests whose production subject was deleted to `writing-code`.
 
-When removing the code under test leaves every observable output unchanged on every input the code can receive — not only the inputs the suite feeds it — write no test: stop and report the code as a redundant-code candidate to the user, or to the workflow that invoked this skill, naming the code path that already produces the same output. The production-code rule in Step 2 applies.
+1. Identify what would be lost: a positive control for an absence/zero assertion, an ordering guarantee, invariant, guard, boundary or regression (`references/behavior.md`, preservation check). Keep the case or establish replacement coverage first if it supplies a necessary check. Verify the remaining absence/zero cases cannot all pass with a broken detector: exercise the same detector on a known positive input and require it to observe the event.
+2. If claiming duplicate coverage, name a surviving test or row. Run that survivor green, introduce a targeted production mutation that recreates the defect, and run the survivor alone: it must fail for that defect, not because setup or compilation failed. Restore and verify before interpreting the result. If the mutation cannot be authorized or safely run, or the restored survivor did not demonstrate the intended failure under mutation, keep the case and report missing proof. Failed restoration stops the workflow, not just this case. Do not demand a survivor mutation for a case that tested no behavior, or for deliberately accepted coverage loss; state which applies and name any coverage lost.
+3. With authorization, remove the case and only its now-unused test helpers, providers and fixtures; check framework references by name. Correct surviving test names, helper logic and comments that assumed the case remained, and run the affected tests. In review, report these changes instead. Report stale production code, documentation or architecture decisions to their owner rather than editing them here.
 
-**Coverage.** Every guard, refusal, option, default, and blocking rule the edit adds or changes has a case that triggers it. A test list that mirrors a production registry is enumerated from that registry at run time, never written as a literal list in the test; asserting that two registries stay in sync is the drift-guard registry-parity carve-out in `references/behavior.md`.
-
-On a redundancy failure return to Step 2 (the case may be reframable to a unique branch); on a test no realistic change can fail return to Step 2 (reframe it at behavior a change can break, or delete it); on a coverage gap return to Step 2 for each untriggered rule; on a guard-clause failure, or an expected value that holds before the act, return to Step 3 (the arrange needs more or different setup); on a test that passes without the behavior or a name claim left unasserted, return to Step 4.
+**Mutation and restoration (both checks).** Capture the exact pre-mutation contents of every file to be changed, including uncommitted edits, and its `git diff -- <file>`. Restore those contents even on test failure; verify bytes and diff match the captured state and rerun the original passing check. Never reset a file to HEAD. If restoration fails, stop and report the affected path; do not delete the case.

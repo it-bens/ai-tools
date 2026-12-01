@@ -1,6 +1,6 @@
 {
   "name": "software-writer-extension-setup",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Set up project-specific extension files for the software-writer skills.",
   "author": {
     "name": "Martin Bens",

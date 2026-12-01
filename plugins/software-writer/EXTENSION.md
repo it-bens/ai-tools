@@ -139,9 +139,18 @@ Every claim in an extension file is a fact about the current codebase, and drift
 |---|---|---|
 | `project.stacks` | (detect from files and project signals) | Overrides stack detection; names the stacks in play. |
 | `tests.frameworks` | (detect from project configuration and existing tests) | Names the project's test frameworks and runners. |
+| `tests.skip_subjects` | (empty) | Project-root-relative path globs or subject kinds with observable criteria. Step 2 matches any entry against the production subject, declines confirmed matches only in routine authoring, and reports the policy and uncovered behavior; a nonmatch or uncertain match does not skip, an explicit request overrides the skip, and review reports a match without deleting an existing test. |
 | `tests.fixture_sources` | (universal source list only) | Project fixture helpers that count as arrange-data sources in Step 3 alongside the universal list. |
 | `tests.parallelism` | (none stated) | Project parallel-execution facts, such as the suite running under a parallel runner. Without it, independence is guarded as if tests could run in any order and concurrently. |
 | `tests.scale_gating` | (none) | Names the project's production-scale gated-test pattern. Without it, no gated tier is invented. |
+
+Assign `tests.skip_subjects` as an indented list. A path glob uses slash-separated project-root-relative paths: `*` stays within one segment and `**` spans segments. A subject kind names observable criteria, not a label alone.
+
+```markdown
+- `tests.skip_subjects` =
+  - `src/Generated/**`
+  - `generated client`: subject source is generated from an OpenAPI document
+```
 
 ### writing-docs
 
@@ -161,7 +170,7 @@ Every claim in an extension file is a fact about the current codebase, and drift
 | `project.stacks` | (detect from files and project signals) | Overrides stack detection; names the stacks in play. |
 | `sweep.exclude` | dependency and build directories (`vendor/`, `node_modules/`, `.venv/`, `venv/`, `dist/`, `build/`, `target/`) and files whose header marks them as generated | Paths Step 1 never enumerates. A directory entry excludes that directory at any depth, and a file-pattern entry excludes the matching files at any depth. Step 1 applies an entry that is not a path, such as the generated-header default, for the whole sweep: the files it describes get no ledger row, and their tool findings are not evidence. |
 | `sweep.tools` | (the commands in the tool reference) | Replaces or adds tool commands per stack. Step 4 rejects a command carrying a never-pass flag or a shell operator, and runs each remaining command only after the user approves it. |
-| `sweep.entry_points` | (none) | Names Step 5 treats as published roots, alongside the built-in entry points. |
+| `sweep.entry_points` | (none) | Adds production traversal roots for Step 5 alongside published production surfaces and executable entry code; it does not make a symbol published. |
 | `sweep.refutation_batch_size` | 10 | Rows per refutation subagent in Step 6. |
 
 ## Example: Registering a Code Framework
