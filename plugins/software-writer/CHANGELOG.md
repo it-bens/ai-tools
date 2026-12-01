@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.0] - 2026-12-01
+
+### Changed
+
+- `writing-code` Caller scope now covers new parameters, options, defaults, overloads, and accepted types: each needs a non-test caller that uses it, and one that only tests use is left out. A dependency parameter whose default only tests override loses the default, and the composition root passes the production implementation. On a published surface, such a parameter, option, default, overload, or accepted type is reported instead of left out.
+- `writing-code` Single definition now also forbids a second definition of a rule, list, or value that has to change together with an existing one, and widens the deletion of dead assignments to state that is written and never read; a serializer, persistence mapping, or reflection counts as a reader, and state whose read cannot be ruled out is kept and reported. A dead guard is now one that no supported version, platform, or production input reaches, where any input used to count. Before deleting a dead guard, it traces the guard's inputs through every caller, including untyped external input; it keeps a guard that type narrowing or argument validation needs and reports a guard whose reachability stays unresolved instead of deleting it.
+- The `writing-code` Orphaned symbols rule no longer counts a write as a reference that keeps a symbol alive.
+
 ## [3.1.0] - 2026-12-01
 
 ### Changed
