@@ -1,6 +1,6 @@
 ---
 name: sweeping-dead-code
-version: 3.1.0
+version: 3.2.0
 description: Use when the user explicitly asks to find, list, audit, or sweep unused or dead code across a path, the repository, or a branch. Reports only and never edits code. Do NOT activate during implementation work; writing-code handles code an edit orphans.
 ---
 
