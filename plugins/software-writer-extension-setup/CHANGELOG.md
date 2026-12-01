@@ -5,6 +5,7 @@
 ### Changed
 
 - Setup and re-sync now discover and confirm deliberate routine-authoring subject policies.
+- The plugin requires `software-writer` 3.1.0 or later, because 3.1.0 reads `tests.skip_subjects`.
 
 ## [2.3.0] - 2026-11-05
 
