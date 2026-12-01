@@ -1,6 +1,6 @@
 ---
 name: writing-tests
-version: 3.0.0
+version: 3.1.0
 description: Use when authoring, editing, deleting, or reviewing automated tests, individual cases, or their fixtures.
 ---
 
