@@ -13,10 +13,10 @@ Tests verify observable behavior of the public API.
 
 ### Do NOT test
 
-- Calls into dependencies. The return value or observable effect already proves the call happened.
+- Calls into in-process dependencies. Assert the resulting state or output.
 - Private/internal helpers via a dedicated test when the public API covers the behavior.
 - Internal call order or algorithmic decomposition.
-- Logic-free constructors, value-object round-trips, and read-backs of what a config file or manifest states. Test a constructor when it validates or transforms input.
+- Logic-free constructors, value-object round-trips, and readbacks of a config, manifest, or source literal. Test a constructor when it validates or transforms input. Distinguish reading a source file to assert it contains text from exercising the product and checking text or output shipped to the consumer.
 - Accessors that return a field directly; test when the accessor computes a derived value.
 - Setters that only assign; test when the setter validates or has side effects.
 - Trivial type or enum assertions; test the behavior the type drives instead.
@@ -27,16 +27,21 @@ Tests verify observable behavior of the public API.
 
 - **Validating constructors.** A constructor that rejects bad input or normalizes its arguments has behavior; test the rejection and the normalization.
 - **Error-path tests where the expectation is the act.** An expect-raises block wrapping the call *is* the act phase of an error-path test, not a structural violation.
-- **Drift-guard registry-parity tests.** A test that iterates two registries that change independently and asserts index-alignment or set-equality is a valid behavior test of the registry contract when no other gate already enforces that parity. Assert through the public registry surface, not internal state.
+- **Contractual order at a boundary.** Assert call order only if the external protocol requires it and neither the output nor an observable effect distinguishes the actual ordering defect. Do not prescribe an internal sequence.
 
-## Seam patterns when the behavior is not observable
+## Registry and table parity
 
-| Pattern | Production-code shape | Test usage |
-|---|---|---|
-| Writer / output parameter | The function takes an output stream or writer parameter instead of writing to the process's stdout; the live caller wires the real stream. | The test passes an in-memory buffer and asserts on its contents. |
-| Constructor-field injection | Ambient dependencies (clock, environment reader, process lister) enter as constructor parameters or fields; the composition site supplies the live implementations. | The test constructs the unit with fakes: a fixed clock, a canned environment. |
-| Exported pure helper | Inline logic is extracted into a public pure function that the production caller and the test both invoke. | The test exercises the helper directly without staging the surrounding pipeline. |
-| Swappable function indirection | A module-level function variable or attribute that production calls through (a deletion function, a clock function). | The test swaps the function. |
+Flag tests that compare two registration tables, even when they change independently. Trace what an omitted entry does to the consumer: report the effect, when it occurs (for example at startup or first use), and whether it fails visibly or is silently skipped. Exercise that path and assert the resulting behavior. A test enumerating inputs from the implementation cannot detect an input missing from that enumeration.
+
+## Production seams
+
+| Boundary | Public observation |
+|---|---|
+| Writer supplied by a live caller | Capture the bytes written, not calls to the writer. |
+| Clock or process supplied at a composition site | Control time or the external process result and observe the subject's decision. |
+| Filesystem | Exercise reads and writes in a per-test directory when their semantics are part of the behavior. |
+
+Do not treat an existing constructor parameter, swappable function, or helper export as evidence it belongs in the production API. Trace why production needs the substitution or exposure independently of the test.
 
 ## Single behavior per test
 

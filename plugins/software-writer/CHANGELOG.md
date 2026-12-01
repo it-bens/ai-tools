@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- `writing-tests` now applies its workflow to individual cases when authoring, editing, deleting, or reviewing; traces production callers, declared entry points, and test-side references before selecting a subject; applies the opt-in `tests.skip_subjects` policy only to routine authoring; keeps review findings and explicit test requests subject to the remaining quality checks; selects PHPUnit data-provider syntax from the installed version; requires a production seam to have an independent production need; and uses reason-dependent preservation, duplicate-coverage, cleanup, and restoration checks before removing an existing case. Coverage applies only to reachable behavior. Registry and table tests exercise a missing entry's consumer effect instead of comparing tables, and call order is asserted only when an external protocol requires it.
+- `sweeping-dead-code` now records every definition's production, test, or unknown side separately from reachability, traverses production and test roots independently, and re-runs classification when independent refutation supplies new side, root, path, or uncertainty evidence. Configured `sweep.entry_points` establish production reachability, not publication. Every reported `dead` or `test-only` row carries the required refutation result.
+
 ## [3.0.0] - 2026-11-05
 
 ### Added

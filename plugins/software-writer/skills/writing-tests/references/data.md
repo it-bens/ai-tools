@@ -13,7 +13,7 @@ A reader of only this test can tell what the inputs are and where they came from
 ### Flag
 
 - Absolute paths.
-- Source-tree access at test time (opening production source files as test input).
+- Opening production source or configuration to read an expectation back from its definition. Inspect the shipped artifact when its contents are the product contract; take the expectation from that contract.
 - Cross-module or cross-package fixture borrowing — each test tree owns its fixtures.
 - Dynamic globs over an unbounded directory.
 - Reads from the developer's home directory.
@@ -28,4 +28,4 @@ Test data stays readable at the point of use, inline where the source rules abov
 
 ## Production-scale gating
 
-When `tests.scale_gating` names a pattern for gating production-scale tests behind an opt-in tier, pair every gated production-scale test with an always-on small-scale variant that exercises the same branches at trivial cost by overriding the caps through a production seam.
+When `tests.scale_gating` names a pattern for gating production-scale tests behind an opt-in tier, pair every gated production-scale test with an always-on small-scale variant that exercises the same branches at trivial cost using smaller representative inputs or a cap production callers already control, not a test-only injection point.

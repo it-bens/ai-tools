@@ -31,7 +31,7 @@ Each assertion verifies a single expected outcome. Flagged:
 - Membership in a set of "acceptable" values when exactly one is correct for the scenario.
 - A range assertion where the specification fixes a value.
 - A regex loose enough to match wrong output where a specific string is expected.
-- Checking only the first entry of a call log (a stub's recorded invocations). Assert every logged call.
+- Asserting a whole call log when only one boundary interaction is contractual. Assert just the protocol obligation, including order only under the boundary rule in `behavior.md`.
 
 A range that is itself the specified invariant is the exception.
 

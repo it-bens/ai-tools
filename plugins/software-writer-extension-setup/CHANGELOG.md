@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Setup and re-sync now discover and confirm deliberate routine-authoring subject policies.
+
 ## [2.3.0] - 2026-11-05
 
 ### Changed

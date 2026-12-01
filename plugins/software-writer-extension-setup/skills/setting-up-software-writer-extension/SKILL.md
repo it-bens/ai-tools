@@ -59,7 +59,7 @@ Dispatch read-only exploration — Explore subagents for breadth, direct reads f
 Probe checklists:
 
 - **Stacks:** build and configuration files, languages present, an extension-to-stack map.
-- **Tests:** frameworks and runners; parallelism configuration; fixture helpers and conventions; shared test-utility modules and their promotion points; e2e or property-test layers; CI test invocations.
+- **Tests:** frameworks and runners; subject path patterns or kinds intentionally excluded from routine authoring; parallelism configuration; fixture helpers and conventions; shared test-utility modules and their promotion points; e2e or property-test layers; CI test invocations.
 - **Code:** in-repo wrapper helpers over standard-library primitives in risk domains (path handling, user-owned config files, untrusted input, database access); the dependency-injection and composition pattern; export-surface conventions; lint rules that enforce comment or doc-comment conventions; comment conventions already in force — markers or patterns of comments that must be preserved, the `TODO`/`FIXME` format the codebase uses, and domain vocabulary that must survive a comment rewrite intact.
 - **Dead code:** the dead-code tools the project already has (knip, staticcheck, deadcode, vulture, pylint, shipmonk/dead-code-detector, Psalm, ShellCheck), with their configuration and the project's own dead-code commands; paths a sweep must never enumerate (dependency, build, and generated paths outside the defaults); entry-point conventions — names a framework, router, CLI, or configuration calls with no static caller in code.
 - **Docs:** surfaces present and their shapes; the pointer-file convention; a changelog; the jargon home; surfaces that intentionally duplicate (exempt-duplication candidates); surfaces that already document conventions a writing skill needs (reference-extension candidates).
@@ -68,7 +68,7 @@ Probe checklists:
 
 Re-sync mode only; fresh mode proceeds directly to Step 4.
 
-Diff each claim in each existing extension file against the current findings: moved or renamed symbols, deleted helpers, changed parallelism or CI facts, drifted surface taxonomies. For reference-like entries, verify the cited file and section still exist and still cover what the citation claims. Turn every stale row into an update proposal (change, evidence, affected extension file). Shared named values assigned in more than one extension file — `project.stacks` across the code, tests, and dead-code sweep files, `docs.surfaces` across the code and docs files — are checked for consistency and re-synced together. An unchanged project produces no proposals; v1 artifacts recorded in Step 1 still get migrated in Step 7.
+Diff each claim in each existing extension file against the current findings: moved or renamed symbols, deleted helpers, changed subject policy, changed parallelism or CI facts, drifted surface taxonomies. For reference-like entries, verify the cited file and section still exist and still cover what the citation claims. Turn every stale row into an update proposal (change, evidence, affected extension file). Shared named values assigned in more than one extension file — `project.stacks` across the code, tests, and dead-code sweep files, `docs.surfaces` across the code and docs files — are checked for consistency and re-synced together. An unchanged project produces no proposals; v1 artifacts recorded in Step 1 still get migrated in Step 7.
 
 ### Step 4: Draft per-skill extension proposals
 
@@ -88,6 +88,7 @@ If a finding cannot be mapped to either mechanism, surface it to the user and as
 Work one skill family at a time, in the order tests → code → docs → dead code. For each family, present the findings with their evidence and the proposed extension section, then ask targeted questions via AskUserQuestion:
 
 - Confirm the stack list and test frameworks.
+- Confirm `tests.skip_subjects`: subject path patterns or subject kinds the project deliberately skips during routine authoring; do not propose a policy from test cost.
 - Confirm or prune the fixture sources.
 - Accept or reject each proposed `code.primitives` row, each with its evidence.
 - Accept or reject each proposed reference-like entry, each with the cited surface and section.

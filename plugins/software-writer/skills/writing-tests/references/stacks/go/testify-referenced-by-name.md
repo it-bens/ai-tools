@@ -1,5 +1,5 @@
 # testify: Referenced by name, not by call
 
-A plain-name search for a caller finds none of these; deleting one of them requires removing the name reference too.
+Start at runnable tests in `*_test.go`. Follow `suite.Run(t, &MySuite{})` to the tests and lifecycle methods of that suite, including inherited methods; a method on an unregistered suite is not a root by naming alone.
 
-- `SetupSuite`, `SetupTest`, `TearDownTest`, `SetupSubTest`, and `Test*` methods are run by `suite.Run` with no call naming them.
+- `SetupSuite`, `SetupTest`, `TearDownTest`, `SetupSubTest`, and `Test*` methods can run through `suite.Run` without a call naming them.
