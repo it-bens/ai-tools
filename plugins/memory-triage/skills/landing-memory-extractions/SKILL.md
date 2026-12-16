@@ -6,7 +6,7 @@ description: Use when the user asks to land, execute, or apply an approved extra
 
 # Landing Memory Extractions
 
-Land approved extraction proposals from a memory triage into their committed destinations. An approved proposal is one the user approved from a triage report in this conversation, or one the user pastes from such a report. It names the destination class and path, the routing pointer, the source store with one locator per source memory, what content moves, the claims to validate at landing time, and what stays behind in memory. Land the proposals the user names; when the user names none, land every approved proposal. A proposal split into parts lands each part with its own destination and pointer. This session performs every write itself; dispatched workers verify, never write. Never write to a memory store, Claude Code or Codex: the next triage retires the source memories once the destination is committed.
+Land approved extraction proposals from a memory triage into their committed destinations. An approved proposal is one the user approved from a triage report in this conversation, or one the user pastes from such a report. It names the destination class and path, the routing pointers, the source store with one locator per source memory, what content moves, the claims to validate at landing time, and what stays behind in memory. Land the proposals the user names; when the user names none, land every approved proposal. A proposal split into parts lands each part with its own destination and pointer. This session performs every write itself; dispatched workers verify, never write. Never write to a memory store, Claude Code or Codex: the next triage retires the source memories once the destination is committed.
 
 ```dot
 digraph landing {
@@ -19,7 +19,7 @@ digraph landing {
     "Any part landed?" [shape=diamond];
     "Land the destination" [shape=box];
     "Enforcement site?" [shape=diamond];
-    "Add the routing pointer" [shape=box];
+    "Add the routing pointers" [shape=box];
     "Add the gate" [shape=box];
     "More destination parts?" [shape=diamond];
     "Verify" [shape=box];
@@ -40,9 +40,9 @@ digraph landing {
     "Next part has verified content?" -> "More destination parts?" [label="no"];
     "Land the destination" -> "Enforcement site?";
     "Enforcement site?" -> "Add the gate" [label="yes"];
-    "Enforcement site?" -> "Add the routing pointer" [label="no"];
+    "Enforcement site?" -> "Add the routing pointers" [label="no"];
     "Add the gate" -> "More destination parts?";
-    "Add the routing pointer" -> "More destination parts?";
+    "Add the routing pointers" -> "More destination parts?";
     "More destination parts?" -> "Next part has verified content?" [label="yes"];
     "More destination parts?" -> "Any part landed?" [label="no"];
     "Any part landed?" -> "Verify" [label="yes"];
@@ -75,9 +75,9 @@ Re-verify every entry on the proposal's claims-to-validate list, across all part
 
 Write the destination content through the project's owning authoring skill when one exists; otherwise follow the destination surface's existing conventions.
 
-## Add the routing pointer
+## Add the routing pointers
 
-Add the routing pointer named in the proposal, so that the destination is reachable from what an affected session actually loads. A landing without its pointer is incomplete.
+Add every routing pointer named in the proposal, so that the destination is reachable from what an affected session actually loads. A landing without its pointers is incomplete.
 
 ## Add the gate
 
@@ -93,4 +93,4 @@ Name the proposal, the part, and the reason: stale source, no verified content, 
 
 ## Report
 
-State the landed files, the routing pointers and gates, every content change a failed claim caused, every open item, and every claim that failed validation or could not be checked. State that the source memories are unchanged and that the next triage retires them through its polluting-memory contract once the destination is committed; for a Codex source, that retirement is a forget note. Leave the repo-surface changes uncommitted: committing is outside this skill. Memory is never committed.
+State the landed files, the routing pointers and gates, every content change a failed claim caused, every open item, and every claim that failed validation or could not be checked. State that the source memories are unchanged and that the next triage retires them through its polluting-memory contract once the destination is committed. Leave the repo-surface changes uncommitted: committing is outside this skill. Memory is never committed.

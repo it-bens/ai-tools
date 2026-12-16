@@ -8,7 +8,7 @@ The plugin implements a two-run workflow:
 
 1. Triage run (`triaging-memories`): read every memory unit of the target store and the surfaces knowledge may already live on, judge each unit against three contracts (stale, polluting, extraction candidate) and emit a full triage report with grounded verdicts. Nothing is changed before the user approves. The approved subset is verified before anything is written, then applied with the store's integrity checks. An approved extraction proposal becomes a follow-up task, and its source memories stay unchanged.
 
-2. Landing run(s) (`landing-memory-extractions`), in the same session or a later one with the proposal pasted: execute each approved extraction proposal: check that its source memories still carry the claims it moves, re-validate its claims against source, write the destination (rule file, `AGENTS.md`, doc, skill, skill extension, or enforcement site), and add the routing pointer that makes it reachable. Landing never writes to either memory store. Once the destination is committed, the next triage retires the source memories through its approval gate.
+2. Landing run(s) (`landing-memory-extractions`), in the same session or a later one with the proposal pasted: execute each approved extraction proposal: check that its source memories still carry the claims it moves, re-validate its claims against source, write the destination (rule file, `AGENTS.md`, doc, skill, skill extension, or enforcement site), and add the routing pointers that make it reachable. Landing never writes to either memory store. Once the destination is committed, the next triage retires the source memories through its approval gate.
 
 ## Installation
 
@@ -20,7 +20,13 @@ The plugin implements a two-run workflow:
 
 ### Codex
 
-Add the repository marketplace, then start Codex, open `/plugins`, and install `memory-triage`.
+Add the repository marketplace:
+
+```bash
+codex plugin marketplace add it-bens/ai-tools
+```
+
+Then start Codex, open `/plugins`, and install `memory-triage`.
 
 ## Memory stores
 
@@ -55,7 +61,7 @@ The triage runs on the store the user names ("triage the Codex memory", "triage 
 
 **Triggers:** "land the extraction proposal", "apply the extraction from the triage report", "move this memory into a rule/doc/skill"
 
-**Guarantees:** every claim on the proposal's validation list is re-verified against source before writing. Every destination gets its routing pointer (or, for an enforcement site, a gate confirmed to fire on a deliberate violation). A landing that cannot be verified is reported as an open item. Memory is never written, on either store. Repo-surface changes are left uncommitted. Committing is the user's workflow, not the skill's.
+**Guarantees:** every claim on the proposal's validation list is re-verified against source before writing. Every destination gets its routing pointers (or, for an enforcement site, a gate confirmed to fire on a deliberate violation). A landing that cannot be verified is reported as an open item. Memory is never written, on either store. Repo-surface changes are left uncommitted. Committing is the user's workflow, not the skill's.
 
 ## Scope Boundaries
 

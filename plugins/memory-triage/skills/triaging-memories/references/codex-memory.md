@@ -4,8 +4,8 @@ Codex memory is global per `$CODEX_HOME` (default `~/.codex`). A background pipe
 
 ## Locate the store
 
-1. Select the version. An explicit `memories.version` in `$CODEX_HOME/config.toml` wins: `v1` uses the root `$CODEX_HOME/memories/`, `v2` uses `$CODEX_HOME/memories_v2/`. When it is unset, select v2 when `$CODEX_HOME/memories` does not exist, else v1.
-2. With `memories.dual_write = true` and v1 selected, Codex maintains both roots: read v1 and write every note to both roots.
+1. Select the version. An explicit `memories.version` in `$CODEX_HOME/config.toml` wins: `v1` uses the root `$CODEX_HOME/memories/`, `v2` uses `$CODEX_HOME/memories_v2/`. When it is unset, select v2 when `memories.dual_write` is not `false` and `$CODEX_HOME/memories` does not exist, else v1.
+2. Read and write only the selected root, also when `memories.dual_write` is on.
 
 ## Stop condition
 
@@ -32,11 +32,11 @@ Recency comes from `#### YYYY-MM-DD` headings (v2), the `updated_at:` header of 
 
 ## Scope
 
-Only units tied to the current project are in scope. The `cwd:` header of each rollout summary the unit cites and the `cwd` of an extension resource it cites (for example `extensions/external_agent_import/resources/<key>/scope.json`) decide. The model-written `applies_to:` or group-heading text (`### <project scope>` or `#### <project scope>`) decides only when the unit cites no such evidence.
+Only units tied to the current project are in scope. The `cwd:` header of each rollout summary the unit cites (in v1 also the `cwd=` of the line citing it, which survives a pruned summary) and the `cwd` of an extension resource it cites (for example `extensions/external_agent_import/resources/<key>/scope.json`) decide. The model-written `applies_to:` or group-heading text (`### <project scope>` or `#### <project scope>`) decides only when the unit cites no such evidence.
 
 A unit is in scope when at least one deciding item places it inside the project root. A unit with no evidence of any kind is out of scope. The out-of-scope global sections are the other sections of `memory_summary.md` (`## User Profile`, `## User preferences`, `## General Tips`, and its profile lines). A v1 Task Group's own `## User preferences` is project content, not a global section.
 
-Judge only a unit's claims about this project. A unit that mixes projects gets only COMPRESS or KEEP, never DELETE; its note names the project root and the claims to drop or correct. Its claims about other projects are kept. Knowledge bullets carry no cwd: in a mixed Task Group, attribute a bullet to this project only when its text names the project (its path, repository name, or files that exist in it); an unattributable bullet is KEEP.
+Judge only a unit's claims about this project. A unit that mixes projects gets only COMPRESS or KEEP, never DELETE; its note names the project root and the claims to drop or correct. Its claims about other projects are kept. Knowledge bullets carry no cwd: in a mixed Task Group, attribute a bullet to this project only when its text names the project (its path or repository name); an unattributable bullet is kept.
 
 ## Notes
 
@@ -45,7 +45,7 @@ A note file stays in the store after consolidation. Classify each: a note file t
 - Pending note whose change targets a unit: the unit gets KEEP with the marker `pending note <filename>` in the Verdict cell, and no second note is proposed.
 - Consumed note whose target unit still shows the old content: report "consumed but not applied" and give the unit a normal verdict; when that verdict is DELETE or COMPRESS, its note says it repeats the earlier note by filename. The check reads only the file that holds the unit (`MEMORY.md` for v1, `memory_summary.md` for v2).
 
-## Reading-host surfaces
+## Host surfaces
 
 The surfaces Codex loads, for the polluting contract: the instruction chain (`$CODEX_HOME` first, then each directory from the repository root to the working directory; in each directory Codex loads `AGENTS.override.md` when present, else `AGENTS.md`; read an `@path` line as literal text, never as an import), the Codex skills (the user root `~/.agents/skills/`, the repository's `.agents/skills/`, `$CODEX_HOME/skills/`, and installed plugin skills), and the committed repository.
 
@@ -53,14 +53,14 @@ When the running host is Claude Code, read them from disk. A surface that cannot
 
 ## Cluster relation
 
-Units that cite the same rollout summary, or sit under the same nearest group heading (the Task Group in v1, the nearest `###` or `####` heading in v2), are linked; a cluster is a connected component.
+Units that cite the same rollout summary or thread id are linked; a cluster is a connected component.
 
 ## Verdicts and report detail
 
 - **KEEP**: no write.
 - **COMPRESS**: one correction note naming the unit and carrying the per-claim disposition (kept, moved to a named surface, corrected, dropped as narrative) of its claims, with the corrected claim text.
 - **DELETE**: one forget note naming the unit and the winning surface or ground-truth citation; it retires every claim of the unit about this project. It states each claim only as far as needed to identify it.
-- **MERGE**: not offered. Consolidation merges generated entries; duplication between two Codex units is not a finding.
+- **MERGE**: not offered. Consolidation owns the grouping: duplication between two Codex units, or several facts in one unit, is not a finding.
 
 A note names the unit by project root, locator, and cited thread ids. The report detail of a COMPRESS or DELETE is the exact note text, and that text is what the user approves. The report states that Codex's consolidation, not the triage, writes the resulting memory text.
 
@@ -76,9 +76,9 @@ Write one note per approved COMPRESS or DELETE:
 
 - Path `<root>/extensions/ad_hoc/notes/YYYY-MM-DDTHH-MM-SS-<slug>.md`. The slug holds lowercase ASCII letters, digits, and hyphens, 1 to 80 bytes; the whole filename is at most 128 bytes.
 - Never overwrite an existing file; choose a distinct slug when names collide.
-- In a Codex session, use the `memories.add_ad_hoc_note` tool when it is available, passing the note's filename as `filename` and the approved text as `note`; otherwise write the file. With dual write, then write the file into any root that still lacks it.
+- In a Codex session, use the `memories.add_ad_hoc_note` tool when it is available, passing the note's filename as `filename` and the approved text as `note`; otherwise write the file.
 - Never edit `MEMORY.md`, `memory_summary.md`, `raw_memories.md`, `rollout_summaries/`, `skills/`, or a note file. Never delete anything in the store.
 
 ## Post-apply checks
 
-Every approved note exists at its path with the approved text, in every root it was written to. The report states that the change takes effect at Codex's next consolidation run (model-mediated, at a later session start), and that the next triage shows each note as pending or consumed.
+Every approved note exists at its path with the approved text. The report states that the change takes effect at Codex's next consolidation run (model-mediated, at a later session start), and that the next triage shows each note as pending or consumed.

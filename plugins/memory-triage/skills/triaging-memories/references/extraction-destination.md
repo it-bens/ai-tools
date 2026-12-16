@@ -2,7 +2,7 @@
 
 Decide the destination class of an accepted extraction cluster by applying the tests in order. The first test that settles the destination ends the chain.
 
-Destinations are tracked project surfaces for every contributor, whichever memory store the knowledge came from. Choose host-specific destination forms by the hosts the project uses, read from tracked state (`git ls-files`): Claude Code is in use when `CLAUDE.md` or `.claude/` is tracked; Codex when `AGENTS.override.md`, `.codex/` or `.agents/` is tracked; a tracked `AGENTS.md` alone does not identify a host. `.claude/rules/` and the Claude skill frontmatter fields (`user-invocable`, `paths`) exist only for Claude Code; in each directory Codex loads `AGENTS.override.md` when present, else `AGENTS.md`.
+Destinations are tracked project surfaces for every contributor, whichever memory store the knowledge came from. Choose host-specific destination forms by the hosts the project uses, read from tracked state (`git ls-files`): Claude Code is in use when `CLAUDE.md` or `.claude/` is tracked; Codex when `AGENTS.md`, `AGENTS.override.md`, `.codex/` or `.agents/` is tracked. The target store's host is always in use. `.claude/rules/` and the Claude skill frontmatter fields (`user-invocable`, `paths`) exist only for Claude Code; in each directory Codex loads `AGENTS.override.md` when present, else `AGENTS.md`.
 
 ```dot
 digraph extraction_destination {

@@ -31,7 +31,7 @@ One section per proposal:
 
 - Destination class (workflow skill / knowledge skill / extension of `<existing skill>` / always-loaded instruction surface / doc / enforcement site) and the destination's name or path, with the tracked-state evidence behind the class
 - For a split cluster: one destination line per part, and which source content lands in each
-- The routing pointer that makes the destination reachable for an affected session, or, for an enforcement site, the gate that binds without routing
+- The routing pointers that make the destination reachable for an affected session, or, for an enforcement site, the gate that binds without routing
 - Source store: host store (the store name the store reference gives), root path, and one locator per source memory consumed, as the store reference defines it
 - What content moves, in one paragraph
 - Claims to validate against source at landing time

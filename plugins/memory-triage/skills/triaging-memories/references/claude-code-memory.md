@@ -3,7 +3,7 @@
 ## Locate the store
 
 1. When the running host is Claude Code and the session context names the memory directory (the memory section of the system prompt), use it.
-2. Otherwise list `~/.claude/projects/`. Build the slug of the current working directory, of each ancestor up to the project root, and of each project root. A slug is the absolute path with every character other than ASCII letters and digits replaced by `-`. Accept a slug only when a directory with exactly that name exists.
+2. Otherwise list `~/.claude/projects/`. Build the slug of the current working directory, of each ancestor up to the project root, and of each project root. A slug is the absolute path with every character other than ASCII letters and digits replaced by `-`. Accept a slug only when a directory with exactly that name exists and holds `memory/`.
 3. Exactly one existing match: use it. No match or several matches: ask the user which directory to triage; never guess.
 
 The memory directory is `<project directory>/memory/`.
@@ -14,15 +14,15 @@ No memory directory, no `MEMORY.md` in it, or no memory file besides `MEMORY.md`
 
 ## Units and inventory
 
-One unit is one memory file. `MEMORY.md` is the index, not a unit. Every memory file in the directory is in scope. Read `MEMORY.md` and every memory file in full.
+One unit is one memory file, holding one fact. `MEMORY.md` is the index, not a unit. Every memory file in the directory is in scope. Read `MEMORY.md` and every memory file in full.
 
 Record per memory file: the frontmatter metadata type, and the inbound and outbound `[[links]]`. Recency lives in in-body dates ("verified \<date\>"). A system-stamped modification marker (a frontmatter timestamp or a computed file-age notice) records the last write, and any prior triage rewrote the file, so it is not evidence of content recency.
 
-## Reading-host surfaces
+## Host surfaces
 
 The surfaces Claude Code loads, for the polluting contract: the CLAUDE.md / AGENTS.md chain including the files they import, the user-level and project-level rule directories, the installed skills (plugin skill bodies and references included), and the harness's tool documentation.
 
-When the running host is Codex, read them from disk: `~/.claude/CLAUDE.md`, `~/.claude/rules/`, the project's `CLAUDE.md` chain and `.claude/rules/`, the skills in `~/.claude/skills/` and the project's `.claude/skills/`, and the installed plugin skills under `~/.claude/plugins/`. A surface that cannot be read leaves every claim that depends on it `unverifiable`.
+When the running host is Codex, read them from disk: `~/.claude/CLAUDE.md`, `~/.claude/rules/`, the project's `CLAUDE.md` chain and `.claude/rules/`, the skills in `~/.claude/skills/` and the project's `.claude/skills/`, and the skills of each plugin `~/.claude/plugins/installed_plugins.json` lists (its `installPath`) that `enabledPlugins` in the user or project settings enables. A surface that cannot be read leaves every claim that depends on it `unverifiable`.
 
 ## Cluster relation
 
