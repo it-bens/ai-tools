@@ -99,6 +99,11 @@
       "name": "work-orchestrator-extension-setup",
       "source": "./plugins/work-orchestrator-extension-setup",
       "category": "development"
+    },
+    {
+      "name": "memory-triage",
+      "source": "./plugins/memory-triage",
+      "category": "productivity"
     }
   ]
 }
