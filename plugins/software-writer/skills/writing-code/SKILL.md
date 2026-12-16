@@ -1,6 +1,6 @@
 ---
 name: writing-code
-version: 3.2.0
+version: 3.2.1
 description: Use when writing or editing implementation code — any change that adds, modifies, or removes logic, signatures, or comments on the lines being written. Also covers reviewing, cleaning up, or improving the comments on code being edited. Do NOT activate for test files and their fixtures (the writing-tests skill owns those).
 ---
 

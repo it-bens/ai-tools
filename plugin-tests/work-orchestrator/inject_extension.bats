@@ -284,7 +284,7 @@ List the project gates before stating the strategy."
     mkdir -p "$extension"
     run_post_tool_use "$SKILL"
     assert_failure 1
-    assert_output --partial "extension file exists but is not readable"
+    assert_output --partial "extension path exists but is not a regular file"
 }
 
 # bats test_tags=failure

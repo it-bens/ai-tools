@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.1] - 2026-12-16
+
+### Fixed
+
+- The extension-delivery hook reported a directory or other non-regular file at the extension path as "not readable". It now fails with "extension path exists but is not a regular file", and the "not readable" message is kept for a regular file without read permission.
+
 ## [3.2.0] - 2026-12-01
 
 ### Changed
