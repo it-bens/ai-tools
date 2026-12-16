@@ -287,6 +287,27 @@ List the project gates before stating the strategy."
     assert_output --partial "extension path exists but is not a regular file"
 }
 
+# bats test_tags=delivery
+@test "injects the extension when the extension path is a symlink to a regular file" {
+    make_extension "## Post-Dispatch"
+    local extension="${CLAUDE_PROJECT_DIR}/${EXTENSION_REL}"
+    mv "$extension" "${CLAUDE_PROJECT_DIR}/real-extension.md"
+    ln -s "${CLAUDE_PROJECT_DIR}/real-extension.md" "$extension"
+    run_post_tool_use "$SKILL"
+    assert_success
+    assert_output --partial "<project_extension"
+}
+
+# bats test_tags=failure
+@test "fails when the extension path is a symlink to a missing target" {
+    local extension="${CLAUDE_PROJECT_DIR}/${EXTENSION_REL}"
+    mkdir -p "$(dirname "$extension")"
+    ln -s "${CLAUDE_PROJECT_DIR}/missing-target.md" "$extension"
+    run_post_tool_use "$SKILL"
+    assert_failure 1
+    assert_output --partial "extension path is a symlink that does not resolve to an existing file"
+}
+
 # bats test_tags=failure
 @test "fails when the extension file exists but has no read permission" {
     (( EUID != 0 )) || skip "root reads files regardless of mode"

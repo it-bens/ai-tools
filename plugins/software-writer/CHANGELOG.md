@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.2] - 2026-12-16
+
+### Fixed
+
+- The extension-delivery hook exited silently when the extension path was a symlink whose target does not exist (or a symlink loop), so the extension was not delivered and nothing reported it. It now fails with "extension path is a symlink that does not resolve to an existing file".
+
 ## [3.2.1] - 2026-12-16
 
 ### Fixed
