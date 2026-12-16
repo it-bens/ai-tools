@@ -1,6 +1,6 @@
 ---
 name: setting-up-work-orchestrator-extension
-version: 2.3.1
+version: 2.3.2
 description: Use when the user explicitly asks to set up, install, configure, wire up, or re-sync the work-orchestrator plugin's extensions for the current project. Do not activate as a side effect of an orchestration task.
 ---
 
@@ -14,15 +14,9 @@ Create the extension files for the `work-orchestrator` plugin's skills in the cu
 digraph setting_up {
     "Start" [shape=doublecircle];
     "Step 1: Confirm scope and select skills" [shape=box];
-    "Locate the installed work-orchestrator and read its version" [shape=box];
+    "Locate the installed work-orchestrator and read its installPath" [shape=box];
     "More than one installed_plugins.json entry applies?" [shape=diamond];
     "Ask the user which installation applies" [shape=box];
-    "Installed version?" [shape=diamond];
-    "Installed version 5.1.0 or later?" [shape=diamond];
-    "Ask user to update before continuing" [shape=box];
-    "User updates?" [shape=diamond];
-    "STOP: work-orchestrator 5.1.0 required" [shape=octagon style=filled fillcolor=red];
-    "Report version unknown; ask the user" [shape=box];
     "Per selected skill: extension file present?" [shape=diamond];
     "Step 2: Explore the project" [shape=box];
     "Step 3: Diff existing extension files against findings" [shape=box];
@@ -47,18 +41,10 @@ digraph setting_up {
     "Step 7: Verify and report" [shape=box];
     "Done" [shape=doublecircle];
 
-    "Start" -> "Step 1: Confirm scope and select skills" -> "Locate the installed work-orchestrator and read its version" -> "More than one installed_plugins.json entry applies?";
+    "Start" -> "Step 1: Confirm scope and select skills" -> "Locate the installed work-orchestrator and read its installPath" -> "More than one installed_plugins.json entry applies?";
     "More than one installed_plugins.json entry applies?" -> "Ask the user which installation applies" [label="yes"];
-    "More than one installed_plugins.json entry applies?" -> "Installed version?" [label="no"];
-    "Ask the user which installation applies" -> "Installed version?";
-    "Installed version?" -> "Report version unknown; ask the user" [label="unknown"];
-    "Report version unknown; ask the user" -> "Installed version?";
-    "Installed version?" -> "Installed version 5.1.0 or later?" [label="known"];
-    "Installed version 5.1.0 or later?" -> "Ask user to update before continuing" [label="no"];
-    "Ask user to update before continuing" -> "User updates?";
-    "User updates?" -> "Installed version?" [label="yes"];
-    "User updates?" -> "STOP: work-orchestrator 5.1.0 required" [label="no"];
-    "Installed version 5.1.0 or later?" -> "Per selected skill: extension file present?" [label="yes"];
+    "More than one installed_plugins.json entry applies?" -> "Per selected skill: extension file present?" [label="no"];
+    "Ask the user which installation applies" -> "Per selected skill: extension file present?";
     "Per selected skill: extension file present?" -> "Step 2: Explore the project" [label="absent — fresh mode for that skill"];
     "Per selected skill: extension file present?" -> "Step 2: Explore the project" [label="present — re-sync mode for that skill"];
     "Step 2: Explore the project" -> "Step 4: Draft extension proposals" [label="every selected skill fresh"];
@@ -102,11 +88,7 @@ Per selected skill, run in **re-sync mode** when its file under `.claude/extensi
 
 This skill targets Claude Code. `work-orchestrator` ships no Codex manifest, so there is no host branch and no `AGENTS.override.md` to provision.
 
-Locate the installed `work-orchestrator` before exploring, in both modes: read `~/.claude/plugins/installed_plugins.json`, take the `work-orchestrator@<marketplace>` entry that applies to this project (a project-scoped entry before a user-scoped one; ask when more than one could apply), and read its `installPath` and `version`. `<installPath>/EXTENSION.md` is the contract Step 4 reads.
-
-- **Version unknown** (no entry, no readable version): report the version as unknown and ask the user which `work-orchestrator` version is installed. Write no 5.x content until the user resolves it, and do not assume 4.x.
-- **Below 5.1.0:** ask the user to update `work-orchestrator` to 5.1.0 or later before continuing; re-check the installed version after the update. If the user declines, write nothing and report that work-orchestrator 5.1.0 or later is required.
-- **5.1.0 or later:** continue with every step.
+Locate the installed `work-orchestrator` before exploring, in both modes: read `~/.claude/plugins/installed_plugins.json`, take the `work-orchestrator@<marketplace>` entry that applies to this project (a project-scoped entry before a user-scoped one; ask when more than one could apply), and read its `installPath`. `<installPath>/EXTENSION.md` is the contract Step 4 reads.
 
 ### Step 2: Explore the project
 

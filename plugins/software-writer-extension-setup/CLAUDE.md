@@ -24,7 +24,7 @@ This plugin provides:
 
 ## Relationship to software-writer
 
-The `software-writer` plugin owns the extension contract in its `EXTENSION.md` (extension file layout, both mechanisms, reference-like extensions, one Recognized Named Values table per skill) and, from 2.0.0, ships the Claude Code delivery itself. This plugin executes the *exploration, drafting, and writing* of extension content, plus the Codex delivery and the v1 migration. The two plugins are independent; install both when a project wants extension content authored for it.
+The `software-writer` plugin owns the extension contract in its `EXTENSION.md` (extension file layout, both mechanisms, reference-like extensions, one Recognized Named Values table per skill) and ships the Claude Code delivery itself. This plugin executes the *exploration, drafting, and writing* of extension content, plus the Codex delivery and the v1 migration. On Claude Code, `.claude-plugin/plugin.json` declares `software-writer` as a dependency with the minimum supported version as its `version` range; raise that range whenever the setup writes content that an older `software-writer` reads differently or ignores.
 
 ## Key Navigation Points
 
