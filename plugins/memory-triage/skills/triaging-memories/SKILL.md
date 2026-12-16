@@ -6,14 +6,14 @@ description: Use when the user asks to audit, clean up, consolidate, prune, or t
 
 # Triaging Memories
 
-Analyze every memory in the project's memory directory against three category contracts — stale, polluting, extraction candidate — and produce a triage report of proposed actions. Change no files before the user approves. Landing a destination is out of scope: an approved extraction proposal is saved as a proposal memory file and landed by the `landing-memory-extractions` skill.
+Analyze every memory in the project's memory directory against three category contracts — stale, polluting, extraction candidate — and produce a triage report of proposed actions. Change no files before the user approves. Landing a destination is out of scope: an approved extraction proposal becomes a follow-up task for the `landing-memory-extractions` skill.
 
 ## Workflow
 
 ```dot
 digraph triage {
     start [shape=doublecircle, label="invoke"];
-    present [shape=diamond, label="Memory directory\nnamed and non-empty?"];
+    present [shape=diamond, label="Memory directory named, with MEMORY.md\nand at least one memory file?"];
     nothing [shape=octagon, style=filled, fillcolor=red, label="Report: nothing\nto triage. STOP"];
     inventory [shape=box, label="Phase 1: Inventory"];
     classify [shape=box, label="Phase 2: Classify one memory\nagainst the three contracts"];
@@ -47,7 +47,7 @@ digraph triage {
 
 ## Phase 1 — Inventory
 
-Locate the memory directory from the session context (the memory section of the system prompt names it). If the session context names no memory directory, or the directory is missing or empty, report that there is nothing to triage and stop. Read `MEMORY.md` and every memory file in full. An `extraction-proposal-*` file from an earlier triage is a pending landing: list it in the report and give it no verdict. Its source memories get the verdict EXTRACT naming that proposal, and Phase 3 does not propose them again.
+Locate the memory directory from the session context (the memory section of the system prompt names it). If the session context names no memory directory, or the directory is missing, has no `MEMORY.md`, or holds no memory file besides it, report that there is nothing to triage and stop. Read `MEMORY.md` and every memory file in full.
 
 Discover the encoding surfaces where knowledge may already live, rather than assuming a fixed list: auto-loaded rule directories (user-level and project-level), the CLAUDE.md / AGENTS.md chain including files they import, the available skills and their project extensions (plugin skill bodies and references included), the harness's tool documentation, committed docs, and any script, hook, or test a memory cites as carrying its fact.
 
@@ -71,13 +71,13 @@ Staleness attaches to claims, not files. A file mixing retired narrative with a 
 
 A memory pollutes when recalling it costs more context than its content is worth. That is true of content another surface already delivers — an auto-loaded rules file, the CLAUDE.md/AGENTS.md chain, a committed skill or doc, an installed plugin skill's body or references, the harness's own tool documentation, or the repo itself, since code and git history answer questions about themselves. It is equally true of bulk that isn't content: session narrative, provenance chains, justification prose beyond what acting on the fact requires, and unrelated facts accreted into one file, where every unrelated clause taxes each recall of the others.
 
-A duplication verdict is grounded in the competing surface: open it, confirm it carries the fact in full, and state which surface wins — an auto-loaded or committed surface always wins over memory, because it is versioned, shared, or already in context. A memory earns its place only by holding exactly one fact that changes future behavior and exists nowhere else; whatever fails that description is trimmed to it or removed, and the index and `[[links]]` are repaired to match.
+A duplication verdict is grounded in the competing surface: open it, confirm it carries the fact in full, and state which surface wins — an auto-loaded or committed surface always wins over memory, because it is versioned, shared, or already in context. A repo file carries a fact only in its committed state: check the fact in `git show HEAD:<path>`, not in the working tree. A memory earns its place only by holding exactly one fact that changes future behavior and exists nowhere else; whatever fails that description is trimmed to it or removed, and the index and `[[links]]` are repaired to match.
 
 ### Contract: extraction candidate
 
 A memory, or a linked cluster of memories, is an extraction candidate when its knowledge belongs to the project rather than to this user: a fresh agent or another contributor, cloning the repo without this memory directory, would need it to work correctly. Memory is private and undistributed; a committed destination travels with the repo — that boundary, not size or quality, decides extraction. Knowledge that fails the test because it encodes this user's preferences or corrections stays in memory.
 
-An extraction proposal names the knowledge's shape and destination. Decide the destination class by applying `references/extraction-destination.md` — an enforcement site for a machine-enforceable claim, else tracked rules directory, doc, knowledge skill, workflow skill, or extension of the owning skill — and decide it on tracked-state evidence (`git ls-files`), never assumption. An existing owner is always extended, never duplicated. The proposal also names the pointer that routes an affected session to the destination — a rule, an AGENTS-chain entry, an extension slot, a doc cross-reference — or, for an enforcement site, the gate that binds without routing; a destination nothing routes to or enforces is a memory with extra steps and fails the contract. The proposal lists the source memories, what moves, and the claims that must be re-verified against source at landing time; it does not land the destination. Extraction completes across two runs: this run proposes; a `landing-memory-extractions` run lands the destination and cleans up the source memories.
+An extraction proposal names the knowledge's shape and destination. Decide the destination class by applying `references/extraction-destination.md` — an enforcement site for a machine-enforceable claim, else tracked rules directory, doc, knowledge skill, workflow skill, or extension of the owning skill — and decide it on tracked-state evidence (`git ls-files`), never assumption. An existing owner is always extended, never duplicated. The proposal also names the pointer that routes an affected session to the destination — a rule, an AGENTS-chain entry, an extension slot, a doc cross-reference — or, for an enforcement site, the gate that binds without routing; a destination nothing routes to or enforces is a memory with extra steps and fails the contract. The proposal lists the source memories, what moves, and the claims that must be re-verified against source at landing time; it does not land the destination. Extraction completes across two runs: this run proposes, and a `landing-memory-extractions` run lands the destination. Once the destination is committed, the source memories fall under the polluting-memory contract on the next triage.
 
 ### Verdict interface
 
@@ -85,15 +85,14 @@ An extraction proposal names the knowledge's shape and destination. Decide the d
 - **COMPRESS** — carries a surviving lesson inside retired or duplicated bulk; the verdict includes the proposed replacement text plus a per-claim disposition of the old body: each actionable claim marked kept, moved to a named surface, or dropped as narrative. A drop the map does not show is a silent loss.
 - **DELETE** — no surviving claim, or a named winning surface; the verdict includes the ground-truth citation and states that nothing survives the residue test. A DELETE that names surviving content is a COMPRESS.
 - **MERGE** — the fact is split across files, or one file holds several; the verdict names the resulting file set and carries the same per-claim disposition for every source body.
-- **EXTRACT** — consumed by a Phase-3 proposal; the verdict names the proposal.
 
-Where two contracts apply, take the verdict that removes more recurring cost. Every file gets exactly one verdict, and the summary counts each file once; a merged body is written already compressed. `unverifiable` is a flag on a verdict, never a verdict.
+Where two contracts apply, take the verdict that removes more recurring cost. Every file gets exactly one verdict, and the summary counts each file once; a merged body is written already compressed. `unverifiable` is a flag on a verdict, never a verdict. A memory a Phase-3 proposal consumes keeps its verdict and carries the tag `→ proposal <n>`.
 
 Replacement and merged bodies are new prose asserted at write time: every factual claim carried into them is verified like a verdict or explicitly marked unverified, and in-body verification dates are preserved. A claim that was true when the memory was written is not thereby true today.
 
 ## Phase 3 — Extraction proposals
 
-Build the `[[link]]` graph over every memory not marked DELETE. Evaluate each connected cluster with a shared domain, and each unlinked memory, against the extraction-candidate contract. Write one proposal per accepted cluster or memory: destination class per `references/extraction-destination.md` (enforcement site, tracked rules directory, doc, knowledge skill, workflow skill, or extension of a named existing skill) with the destination's name or path, source memories, and what content moves. A cluster the chain splits stays one proposal with one destination per part: enforceable claims exiting at test 0 name their enforcement sites, and a test-3 split names the skill-side destination and the doc that receives its consulted facts, the skill pointing at the doc. The source memories' verdicts become EXTRACT, replacing their Phase-2 verdicts; a MERGE that named an extracted source is restated without it.
+Build the `[[link]]` graph over every memory not marked DELETE. Evaluate each connected cluster with a shared domain, and each unlinked memory, against the extraction-candidate contract. Write one proposal per accepted cluster or memory: destination class per `references/extraction-destination.md` (enforcement site, tracked rules directory, doc, knowledge skill, workflow skill, or extension of a named existing skill) with the destination's name or path, source memories, and what content moves. A cluster the chain splits stays one proposal with one destination per part: enforceable claims exiting at test 0 name their enforcement sites, and a test-3 split names the skill-side destination and the doc that receives its consulted facts, the skill pointing at the doc. Tag each source memory `→ proposal <n>`; its verdict stays.
 
 ## Phase 4 — Triage report
 

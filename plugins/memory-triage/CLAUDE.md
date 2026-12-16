@@ -4,7 +4,7 @@
 
 - Both skills leave repo changes uncommitted and never commit memory files; do not add commit steps. (README §Scope Boundaries)
 - Skill bodies state verification duties only — never dispatch plugins, model choices, or consent flows. (README §Scope Boundaries)
-- Extraction is a two-run lifecycle: triage proposes, a landing run executes; keep the runs in separate skills so each has its own trigger. (README §Overview)
+- Extraction is a two-run lifecycle: triage proposes, a landing run executes; keep the runs in separate skills so each has its own trigger. Only triage edits memory files. (README §Overview)
 - Every verdict cites checked evidence; unverifiable is a flag on a verdict, never a verdict. (README §Triaging Memories)
 - The full triage report is emitted as message text before any approval prompt. (README §Triaging Memories)
 
