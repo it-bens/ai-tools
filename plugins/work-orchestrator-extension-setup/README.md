@@ -6,7 +6,7 @@ Renamed from `subagent-orchestrator-extension-setup`.
 
 The plugin name and the skill name are intentionally long so neither activates by accident; invoke the skill explicitly when you want to set the extension up in a project.
 
-Claude Code installs the `work-orchestrator` dependency automatically; version 5.1.0 or later is required.
+Claude Code installs the `work-orchestrator` dependency automatically; version 5.1.0 or later is required, and Claude Code enforces it through the dependency range, so the plugin stays disabled with an older `work-orchestrator`.
 
 ## Quick Start
 

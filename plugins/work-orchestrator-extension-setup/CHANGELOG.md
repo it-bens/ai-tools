@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.2] - 2026-12-16
+
+### Fixed
+
+- The dependency on `work-orchestrator` now requires version 5.1.0 or later, which Claude Code enforces by keeping the plugin disabled with an older install. The setup skill no longer asks for the installed `work-orchestrator` version.
+
 ## [2.3.1] - 2026-11-03
 
 ### Fixed

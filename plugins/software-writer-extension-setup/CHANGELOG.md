@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.4.1] - 2026-12-16
+
+### Fixed
+
+- On Claude Code, the `software-writer` dependency now requires version 3.1.0 or later. Claude Code keeps this plugin disabled while an older `software-writer` is installed, so setup no longer writes extension files that the installed version ignores.
+
 ## [2.4.0] - 2026-12-01
 
 ### Changed
