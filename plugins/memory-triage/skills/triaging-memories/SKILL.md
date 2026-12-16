@@ -1,11 +1,12 @@
 ---
 name: triaging-memories
+version: 0.1.0
 description: Use when the user asks to audit, clean up, consolidate, prune, or triage the project memory, or asks which memories should become skills or rules.
 ---
 
 # Triaging Memories
 
-Analyze every memory in the project's memory directory against three category contracts — stale, polluting, extraction candidate — and produce a triage report of proposed actions. Change no files before the user approves. Landing a destination is out of scope: an accepted extraction proposal becomes a separate follow-up task executed by the `landing-memory-extractions` skill.
+Analyze every memory in the project's memory directory against three category contracts — stale, polluting, extraction candidate — and produce a triage report of proposed actions. Change no files before the user approves. Landing a destination is out of scope: an approved extraction proposal is saved as a proposal memory file and landed by the `landing-memory-extractions` skill.
 
 ## Workflow
 
@@ -46,7 +47,7 @@ digraph triage {
 
 ## Phase 1 — Inventory
 
-Locate the memory directory from the session context (the memory section of the system prompt names it). If the session context names no memory directory, or the directory is missing or empty, report that there is nothing to triage and stop. Read `MEMORY.md` and every memory file in full.
+Locate the memory directory from the session context (the memory section of the system prompt names it). If the session context names no memory directory, or the directory is missing or empty, report that there is nothing to triage and stop. Read `MEMORY.md` and every memory file in full. An `extraction-proposal-*` file from an earlier triage is a pending landing: list it in the report and give it no verdict. Its source memories get the verdict EXTRACT naming that proposal, and Phase 3 does not propose them again.
 
 Discover the encoding surfaces where knowledge may already live, rather than assuming a fixed list: auto-loaded rule directories (user-level and project-level), the CLAUDE.md / AGENTS.md chain including files they import, the available skills and their project extensions (plugin skill bodies and references included), the harness's tool documentation, committed docs, and any script, hook, or test a memory cites as carrying its fact.
 
@@ -74,7 +75,7 @@ A duplication verdict is grounded in the competing surface: open it, confirm it 
 
 ### Contract: extraction candidate
 
-A memory, or a linked cluster of memories, is an extraction candidate when its knowledge belongs to the project rather than to this user: a fresh agent or another contributor, cloning the repo without this memory directory, would need it to work correctly. Memory is private and undistributed; a committed destination travels with the repo — that boundary, not size or quality, decides extraction. Knowledge that fails the test because it encodes this user's preferences or corrections stays in memory, or graduates to a personal rules file if it should load every session.
+A memory, or a linked cluster of memories, is an extraction candidate when its knowledge belongs to the project rather than to this user: a fresh agent or another contributor, cloning the repo without this memory directory, would need it to work correctly. Memory is private and undistributed; a committed destination travels with the repo — that boundary, not size or quality, decides extraction. Knowledge that fails the test because it encodes this user's preferences or corrections stays in memory.
 
 An extraction proposal names the knowledge's shape and destination. Decide the destination class by applying `references/extraction-destination.md` — an enforcement site for a machine-enforceable claim, else tracked rules directory, doc, knowledge skill, workflow skill, or extension of the owning skill — and decide it on tracked-state evidence (`git ls-files`), never assumption. An existing owner is always extended, never duplicated. The proposal also names the pointer that routes an affected session to the destination — a rule, an AGENTS-chain entry, an extension slot, a doc cross-reference — or, for an enforcement site, the gate that binds without routing; a destination nothing routes to or enforces is a memory with extra steps and fails the contract. The proposal lists the source memories, what moves, and the claims that must be re-verified against source at landing time; it does not land the destination. Extraction completes across two runs: this run proposes; a `landing-memory-extractions` run lands the destination and cleans up the source memories.
 
@@ -86,22 +87,22 @@ An extraction proposal names the knowledge's shape and destination. Decide the d
 - **MERGE** — the fact is split across files, or one file holds several; the verdict names the resulting file set and carries the same per-claim disposition for every source body.
 - **EXTRACT** — consumed by a Phase-3 proposal; the verdict names the proposal.
 
-Where two contracts apply, take the verdict that removes more recurring cost. MERGE may combine with COMPRESS on a file that survives the merge; every other file gets exactly one verdict, and the summary counts each file once. `unverifiable` is a flag on a verdict, never a verdict.
+Where two contracts apply, take the verdict that removes more recurring cost. Every file gets exactly one verdict, and the summary counts each file once; a merged body is written already compressed. `unverifiable` is a flag on a verdict, never a verdict.
 
 Replacement and merged bodies are new prose asserted at write time: every factual claim carried into them is verified like a verdict or explicitly marked unverified, and in-body verification dates are preserved. A claim that was true when the memory was written is not thereby true today.
 
 ## Phase 3 — Extraction proposals
 
-Build the `[[link]]` graph over the surviving set. Evaluate each connected cluster with a shared domain against the extraction-candidate contract. Write one proposal per accepted cluster: destination class per `references/extraction-destination.md` (enforcement site, tracked rules directory, doc, knowledge skill, workflow skill, or extension of a named existing skill) with the destination's name or path, source memories, and what content moves. A cluster the chain splits stays one proposal with one destination per part: enforceable claims exiting at test 0 name their enforcement sites, and a test-3 split names the skill-side destination and the doc that receives its consulted facts, the skill pointing at the doc. Set the source memories' verdicts to EXTRACT.
+Build the `[[link]]` graph over every memory not marked DELETE. Evaluate each connected cluster with a shared domain, and each unlinked memory, against the extraction-candidate contract. Write one proposal per accepted cluster or memory: destination class per `references/extraction-destination.md` (enforcement site, tracked rules directory, doc, knowledge skill, workflow skill, or extension of a named existing skill) with the destination's name or path, source memories, and what content moves. A cluster the chain splits stays one proposal with one destination per part: enforceable claims exiting at test 0 name their enforcement sites, and a test-3 split names the skill-side destination and the doc that receives its consulted facts, the skill pointing at the doc. The source memories' verdicts become EXTRACT, replacing their Phase-2 verdicts; a MERGE that named an extracted source is restated without it.
 
 ## Phase 4 — Triage report
 
 Read `references/report-template.md` and produce the report in that shape, as message text. Touch no files in this phase. The report states what was not checked — every unverifiable flag — rather than implying full coverage.
 
 <HARD-GATE>
-Ask for approval only after the full report — every memory in the verdict table, every COMPRESS replacement text, every DELETE citation — has been sent as message text the user can read. Working notes and thinking are not a presented report. Before asking, verify the conversation contains the report as an emitted message; if it does not, emit it now, then ask.
+Ask for approval only after the full report — every memory in the verdict table, every COMPRESS replacement text, every MERGE resulting file in full, every DELETE citation — has been sent as message text the user can read. Working notes and thinking are not a presented report. Before asking, verify the conversation contains the report as an emitted message; if it does not, emit it now, then ask.
 </HARD-GATE>
 
 ## Phase 5 — Apply
 
-Only after the user approves, and only for the approved subset: read `references/apply-phase.md` and execute it. Landing an approved extraction proposal is the `landing-memory-extractions` skill's job — invoke it when the user asks to land one.
+Only after the user approves, and only for the approved subset: read `references/apply-phase.md` and execute it. Landing an approved extraction proposal is the `landing-memory-extractions` skill's job, in this session or a later one.
