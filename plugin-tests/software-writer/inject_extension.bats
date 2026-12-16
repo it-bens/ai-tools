@@ -238,6 +238,27 @@ Run the project's dead-code target only."
     assert_output --partial "extension path exists but is not a regular file"
 }
 
+# bats test_tags=delivery
+@test "injects the extension when the extension path is a symlink to a regular file" {
+    make_extension "writing-tests" "## Post-Step-2"
+    local extension="${CLAUDE_PROJECT_DIR}/.claude/extensions/software-writer/writing-tests.md"
+    mv "$extension" "${CLAUDE_PROJECT_DIR}/real-extension.md"
+    ln -s "${CLAUDE_PROJECT_DIR}/real-extension.md" "$extension"
+    run_post_tool_use "software-writer:writing-tests"
+    assert_success
+    assert_output --partial "<project_extension"
+}
+
+# bats test_tags=failure
+@test "fails when the extension path is a symlink to a missing target" {
+    local extension="${CLAUDE_PROJECT_DIR}/.claude/extensions/software-writer/writing-tests.md"
+    mkdir -p "$(dirname "$extension")"
+    ln -s "${CLAUDE_PROJECT_DIR}/missing-target.md" "$extension"
+    run_post_tool_use "software-writer:writing-tests"
+    assert_failure 1
+    assert_output --partial "extension path is a symlink that does not resolve to an existing file"
+}
+
 # bats test_tags=failure
 @test "fails when the extension file exists but has no read permission" {
     (( EUID != 0 )) || skip "root reads files regardless of mode"

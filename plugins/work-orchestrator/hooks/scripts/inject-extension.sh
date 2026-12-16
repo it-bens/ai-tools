@@ -55,6 +55,7 @@ fi
 
 SKILL="${PLUGIN}:${SKILL_NAME}"
 EXTENSION_FILE="${CLAUDE_PROJECT_DIR}/.claude/extensions/${PLUGIN}/${SKILL_NAME}.md"
+[[ -L "$EXTENSION_FILE" && ! -e "$EXTENSION_FILE" ]] && fail "extension path is a symlink that does not resolve to an existing file: ${EXTENSION_FILE}"
 [[ -e "$EXTENSION_FILE" ]] || exit 0
 [[ -f "$EXTENSION_FILE" ]] || fail "extension path exists but is not a regular file: ${EXTENSION_FILE}"
 [[ -r "$EXTENSION_FILE" ]] || fail "extension file exists but is not readable: ${EXTENSION_FILE}"
