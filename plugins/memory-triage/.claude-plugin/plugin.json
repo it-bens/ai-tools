@@ -1,11 +1,11 @@
 {
   "name": "memory-triage",
-  "version": "0.1.0",
-  "description": "Audit the project's auto-memory directory against three contracts — stale, polluting, extraction candidate — with an approval-gated triage report and grounded verdicts; a second skill lands approved extraction proposals into rule files, docs, skills, or enforcement sites.",
+  "version": "0.2.0",
+  "description": "Audit the project's Claude Code or Codex memory against three contracts (stale, polluting, extraction candidate) with an approval-gated triage report and grounded verdicts; a second skill lands approved extraction proposals into rule files, docs, skills, or enforcement sites.",
   "author": {
     "name": "Martin Bens",
     "email": "martin.bens@it-bens.de"
   },
   "license": "MIT",
-  "keywords": ["memory", "auto-memory", "triage", "knowledge-extraction", "context-hygiene", "skills", "rules"]
+  "keywords": ["memory", "auto-memory", "codex-memory", "triage", "knowledge-extraction", "context-hygiene", "skills", "rules"]
 }

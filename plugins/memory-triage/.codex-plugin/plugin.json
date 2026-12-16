@@ -1,0 +1,25 @@
+{
+  "name": "memory-triage",
+  "version": "0.2.0",
+  "description": "Audit the project's Codex or Claude Code memory against three contracts (stale, polluting, extraction candidate) with an approval-gated triage report and grounded verdicts; a second skill lands approved extraction proposals into rule files, docs, skills, or enforcement sites.",
+  "author": {
+    "name": "Martin Bens",
+    "email": "martin.bens@it-bens.de"
+  },
+  "license": "MIT",
+  "keywords": ["memory", "codex-memory", "auto-memory", "triage", "knowledge-extraction", "context-hygiene", "skills"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Memory Triage",
+    "shortDescription": "Triage the project's memory and move project knowledge into the repo.",
+    "longDescription": "Adds two skills. The triage skill audits the project's entries in the Codex memory or the Claude Code memory against three contracts (stale, polluting, extraction candidate), emits a full report with grounded verdicts, and changes nothing before approval; on the Codex memory it proposes ad-hoc notes that Codex's next consolidation applies. The landing skill moves an approved extraction proposal into a committed rule file, doc, skill, or enforcement site and adds the pointer that makes it reachable.",
+    "developerName": "Martin Bens",
+    "category": "Productivity",
+    "capabilities": ["Skill", "Memory", "Triage"],
+    "defaultPrompt": [
+      "Triage the Codex memory for this project.",
+      "Which of my memories should become rules or skills?",
+      "Land the extraction proposal from the triage report."
+    ]
+  }
+}
