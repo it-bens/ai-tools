@@ -235,7 +235,7 @@ Run the project's dead-code target only."
     mkdir -p "$extension"
     run_post_tool_use "software-writer:writing-tests"
     assert_failure 1
-    assert_output --partial "extension file exists but is not readable"
+    assert_output --partial "extension path exists but is not a regular file"
 }
 
 # bats test_tags=failure

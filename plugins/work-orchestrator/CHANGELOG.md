@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [5.1.2] - 2026-12-16
+
+### Fixed
+
+- The extension-delivery hook reported a directory or other non-regular file at the extension path as "not readable". It now fails with "extension path exists but is not a regular file", and the "not readable" message is kept for a regular file without read permission.
+
 ## [5.1.1] - 2026-11-03
 
 ### Fixed

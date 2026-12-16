@@ -47,7 +47,8 @@ fi
 
 EXTENSION_FILE="${CLAUDE_PROJECT_DIR}/.claude/extensions/software-writer/${SKILL}.md"
 [[ -e "$EXTENSION_FILE" ]] || exit 0
-[[ -f "$EXTENSION_FILE" && -r "$EXTENSION_FILE" ]] || fail "extension file exists but is not readable: ${EXTENSION_FILE}"
+[[ -f "$EXTENSION_FILE" ]] || fail "extension path exists but is not a regular file: ${EXTENSION_FILE}"
+[[ -r "$EXTENSION_FILE" ]] || fail "extension file exists but is not readable: ${EXTENSION_FILE}"
 
 CONTENT=$(cat -- "$EXTENSION_FILE")
 
