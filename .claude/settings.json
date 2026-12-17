@@ -1,6 +1,6 @@
 {
   "enabledPlugins": {
-    "commit-message-writer@itb-ai-tools": true
+    "commit-message-writer@commit-message-agent-tools": true
   },
   "hooks": {
     "PostToolUse": [

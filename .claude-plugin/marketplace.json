@@ -66,16 +66,6 @@
       "category": "productivity"
     },
     {
-      "name": "commit-message-writer",
-      "source": "./plugins/commit-message-writer",
-      "category": "development"
-    },
-    {
-      "name": "commit-message-writer-extension-setup",
-      "source": "./plugins/commit-message-writer-extension-setup",
-      "category": "development"
-    },
-    {
       "name": "software-writer",
       "source": "./plugins/software-writer",
       "category": "development"
