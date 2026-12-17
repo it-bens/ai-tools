@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "commit-message-agent-tools": {
+      "source": {
+        "source": "github",
+        "repo": "it-bens-ai/commit-message-agent-tools"
+      }
+    }
+  },
   "enabledPlugins": {
     "commit-message-writer@commit-message-agent-tools": true
   },
