@@ -38,4 +38,4 @@ Parse the TOML and compare `developer_instructions` with the normalized body, th
 
 | Codex definition | Agent name | Canonical source | Hash file | Required by |
 |---|---|---|---|---|
-| `ai-slop-writing-fixer.toml` | `human-author:ai-slop-writing-fixer` | `plugins/human-author/agents/ai-slop-writing-fixer.md` | `.ai-slop-writing-fixer.hash` | `commit-message-writer` |
+| `ai-slop-writing-fixer.toml` | `human-author:ai-slop-writing-fixer` | `plugins/human-author/agents/ai-slop-writing-fixer.md` | `.ai-slop-writing-fixer.hash` | `software-writer` |

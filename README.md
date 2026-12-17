@@ -34,8 +34,6 @@ Then start Codex, open `/plugins`, and install any plugin marked as compatible b
 |---|---|---|:---:|
 | [behavior-diagnostics](./plugins/behavior-diagnostics/) | Debug AI tooling behavior with root cause analysis and honest self-diagnosis across sessions | Development | ❌ |
 | [codex-integration](./plugins/codex-integration/) | Claude Code integration that consults OpenAI Codex for fresh perspective — auto-escalation when stuck, on-demand second opinions, and web research | Development | ❌ |
-| [commit-message-writer](./plugins/commit-message-writer/) | Commit-message-writing skill for Conventional Commits. Mode detection (staged / squash / rewrite), a deterministic gather-script-driven workflow, anti-slop validation via the `human-author:ai-slop-writing-fixer` subagent (auto-installed by Claude Code and packaged separately for Codex), and validation mode. Extendable at every step via Pre-Step-N / Post-Step-N positions and via recognized named configuration values | Development | ✅ ([custom agent](./codex-subagents/) required) |
-| [commit-message-writer-extension-setup](./plugins/commit-message-writer-extension-setup/) | One-time setup skill that provisions the shared overlay content and host-specific delivery configuration needed to extend the commit-message-writer plugin in Claude Code or Codex. Long plugin and skill names prevent accidental invocation | Development | ✅ |
 | [dependency-update-triage](./plugins/dependency-update-triage/) | Read-only assessment of a single dependency update before adoption. Three prongs: required code changes, enabled improvements (including testability), and latent-bug reach from an upstream fix, each grounded in host-codebase call sites. Bounds large changesets into changed/added/fixed-bug inventories with criticality ranking and per-candidate disposition, routes work across cheap/mid/strong model tiers, and detects ecosystem/forge/updater bot at runtime | Development | ✅ (fan-out runs inline) |
 | [explore-with-opus-enforcer](./plugins/explore-with-opus-enforcer/) | Enforces Opus model for Explore subagent for maximum exploration accuracy | Guardrails | ❌ |
 | [explore-with-sonnet-enforcer](./plugins/explore-with-sonnet-enforcer/) | Enforces Sonnet model for Explore subagent to prevent lossy Haiku summaries | Guardrails | ❌ |
@@ -52,6 +50,15 @@ Then start Codex, open `/plugins`, and install any plugin marked as compatible b
 | [software-writer-extension-setup](./plugins/software-writer-extension-setup/) | One-time setup skill that explores a project's codebase, drafts project-specific extension content conversationally, and writes the per-skill extension files for the software-writer plugin (Claude Code delivery ships with software-writer 3.1.0 or later; Codex delivery via a committed `AGENTS.override.md`), with a re-sync mode that audits extension files for drift and migrates v1 setups. Long plugin and skill names prevent accidental invocation | Development | ✅ |
 | [work-orchestrator](./plugins/work-orchestrator/) | Opinionated orchestration of work through two delegation surfaces: dispatched workers — Codex CLI (GPT-6) and Claude subagents — with a task-strategy workflow, model and reasoning-effort routing, fenced write scopes, and independent two-worker verification; and sibling Claude Code sessions with session enumeration, mandatory dispatch-message blocks (SIBLING/SKILL/REPORT), topology-driven write ownership, and explicit stand-down closure. Ships 11 duty agent definitions that pin no model or effort; the routing table passes model and reasoning effort per spawn, and six definitions accept opt-in nested subagent delegation, stated explicitly in every dispatch. Both skills extendable via Pre-/Post- positions and recognized named configuration values; ships the hooks that deliver a project's per-skill extension files | Development | ❌ |
 | [work-orchestrator-extension-setup](./plugins/work-orchestrator-extension-setup/) | One-time setup skill that explores a project's gates, protected paths, conduct rules, recurring checkpoint types, and session topology, drafts the extension content conversationally, and writes the per-skill extension files for the work-orchestrator plugin, with a re-sync mode that audits them for drift. Long plugin and skill names prevent accidental invocation. Renamed from subagent-orchestrator-extension-setup | Development | ❌ |
+
+## Moved Plugins
+
+These plugins moved to their own repositories, which ship them for Claude Code, Codex, and pi. Install them from there.
+
+| Plugin | Repository |
+|---|---|
+| commit-message-writer | [it-bens-ai/commit-message-agent-tools](https://github.com/it-bens-ai/commit-message-agent-tools) |
+| commit-message-writer-extension-setup | [it-bens-ai/commit-message-agent-tools](https://github.com/it-bens-ai/commit-message-agent-tools) |
 
 ## Structure
 
