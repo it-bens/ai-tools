@@ -2,13 +2,30 @@
 
 Author content that reads like a human wrote it. Sibling plugin to [`llm-author`](../llm-author/), which authors content *for* LLMs. This plugin houses tools that scrub the LLM tells out of prose written *by* LLMs.
 
-## Quick Start
+## Installation
+
+### Claude Code
 
 ```bash
 /plugin install human-author@itb-ai-tools
 ```
 
-Then dispatch the agent from any skill or directly from a conversation when you need anti-slop corrections applied to a piece of prose.
+On Claude Code the agent is dispatched as `human-author:ai-slop-writing-fixer`.
+
+### pi
+
+The agent is loaded by the pi-subagents extension (version 0.22.0 or later), which pi does not install with this package. Install it first:
+
+```bash
+pi install npm:@tintinweb/pi-subagents
+pi install npm:@it-bens-ai/human-author
+```
+
+On pi the agent is dispatched as `ai-slop-writing-fixer`, without the `human-author:` prefix. pi-subagents resolves a model alias such as `sonnet` to the shortest available model ID that contains it, which can be an older model than the newest Sonnet.
+
+## Usage
+
+Dispatch the agent from any skill or directly from a conversation when you need anti-slop corrections applied to a piece of prose.
 
 ## Agents
 
