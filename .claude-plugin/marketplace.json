@@ -66,16 +66,6 @@
       "category": "productivity"
     },
     {
-      "name": "software-writer",
-      "source": "./plugins/software-writer",
-      "category": "development"
-    },
-    {
-      "name": "software-writer-extension-setup",
-      "source": "./plugins/software-writer-extension-setup",
-      "category": "development"
-    },
-    {
       "name": "dependency-update-triage",
       "source": "./plugins/dependency-update-triage",
       "category": "development"
