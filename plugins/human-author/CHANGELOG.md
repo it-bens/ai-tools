@@ -4,6 +4,16 @@ All notable changes to the `human-author` plugin are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- pi package `@it-bens-ai/human-author`. It ships `ai-slop-writing-fixer` as a pi-subagents agent, dispatched on pi as `ai-slop-writing-fixer`. pi-subagents 0.22.0 or later must be installed first.
+
+### Changed
+
+- `ai-slop-writing-fixer` pins `model: claude-sonnet-5-5` instead of the `sonnet` alias, because pi-subagents resolved `sonnet` to `claude-sonnet-5`. On Claude Code the agent no longer follows the `sonnet` alias to a newer model.
+
 ## [1.1.3] - 2026-05-28
 
 ### Changed
