@@ -1,6 +1,6 @@
 ---
 name: ai-slop-writing-fixer
-description: Use when applying anti-slop hygiene corrections to prose produced by an LLM. Returns aligned content with a structured change report. When dispatching it, set the model argument to a mid-tier model.
+description: Use when applying anti-slop hygiene corrections to prose produced by an LLM; when dispatching it, set the model argument to a mid-tier model. Returns aligned content with a structured change report.
 color: red
 ---
 
