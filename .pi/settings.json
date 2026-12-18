@@ -1,0 +1,8 @@
+{
+  "packages": [
+    {
+      "source": "npm:@it-bens-ai/commit-message-agent-tools",
+      "skills": ["!plugins/commit-message-writer-extension-setup/**"]
+    }
+  ]
+}
