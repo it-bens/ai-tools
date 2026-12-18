@@ -70,8 +70,11 @@ itb-ai-tools/
 ├── .claude-plugin/
 │   └── marketplace.json            # Claude Code marketplace registry
 ├── .github/
-│   └── scripts/
-│       └── setup-bats.sh           # BATS test framework setup
+│   ├── scripts/
+│   │   └── setup-bats.sh           # BATS test framework setup
+│   └── workflows/
+│       ├── build-skills-for-web.yml # Claude Web ZIP releases
+│       └── npm-publish.yml         # Stages a plugin's npm package from its release tag
 ├── AGENTS.md                        # Shared Codex and Claude Code guidance
 ├── AGENTS.override.md               # Codex project-specific extension
 ├── CLAUDE.md                        # Claude Code wrapper for AGENTS.md

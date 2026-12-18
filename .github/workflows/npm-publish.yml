@@ -1,0 +1,83 @@
+name: npm Publish
+
+on:
+  push:
+    tags:
+      - '*-v*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The tag <plugin>-v<version> names the plugin; only a plugin with a package.json is an npm package.
+      # The longest match keeps a prerelease such as llm-author-v3.17.0-preview-v1 from splitting at its last -v.
+      - name: Resolve the plugin from the tag
+        id: plugin
+        run: |
+          PLUGIN="${GITHUB_REF_NAME%%-v[0-9]*}"
+          if [[ ! -f "plugins/${PLUGIN}/package.json" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} names plugin ${PLUGIN}, but plugins/${PLUGIN}/package.json does not exist; refusing to publish." >&2
+            exit 1
+          fi
+          echo "name=${PLUGIN}" >> "${GITHUB_OUTPUT}"
+
+      # A tag can point at any commit, including one that never passed CI. Publish only a commit
+      # that is already contained in main.
+      - name: Verify the tagged commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "Tagged commit ${GITHUB_SHA} is not contained in origin/main; refusing to publish." >&2
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      # Staged publishing needs npm 11.15.0 or later; trusted publishing needs 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@11.21.0
+
+      # A version published by hand (the first one, which trusted publishing cannot create) is
+      # already on the registry when its tag runs this workflow.
+      - name: Check whether the version is already published
+        id: registry
+        working-directory: plugins/${{ steps.plugin.outputs.name }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if PUBLISHED=$(npm view "${NAME}@${VERSION}" version 2>npm-view.err); then
+            :
+          elif grep -q 'E404' npm-view.err; then
+            PUBLISHED=""
+          else
+            cat npm-view.err >&2
+            exit 1
+          fi
+          rm npm-view.err
+          if [[ "${PUBLISHED}" == "${VERSION}" ]]; then
+            echo "${NAME}@${VERSION} is already on the registry; skipping npm publish."
+            echo "published=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "published=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # The trusted publisher allows staging only. The version goes live once a maintainer
+      # approves it with 2FA (`npm stage approve <stage-id>`).
+      - name: Stage the version on npm
+        if: steps.registry.outputs.published != 'true'
+        working-directory: plugins/${{ steps.plugin.outputs.name }}
+        run: npm stage publish
