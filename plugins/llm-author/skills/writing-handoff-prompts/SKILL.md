@@ -1,6 +1,6 @@
 ---
 name: writing-handoff-prompts
-version: 3.14.2
+version: 3.15.0
 description: Use when the user explicitly asks to write a handoff prompt for a fresh, new, separate, or other session — for example to start a spec's implementation, apply review or report fixes, turn review findings into a change proposal, or continue work — in a session that will have none of this session's context. Invoke on such an explicit request or when an invoking workflow's step calls for a handoff body to dispatch — never proactively otherwise. Produces a self-contained handoff prompt (every needed fact stated inline or reachable by an explicit file reference; the work type, branch, commit and verification policy, and scope deduced from context), then offers to save it to a file or copy it to the clipboard — or, when a workflow step invoked it for a body to dispatch, hands the finished prompt back to that workflow instead of asking.
 model: sonnet
 user-invocable: false
@@ -17,7 +17,7 @@ digraph handoff {
   deduce   [shape=box, label="Deduce the contextual requirements\n(work, sources, branch, commits, verify,\nscope, what's settled, what's uncertain)"];
   craft    [shape=box, label="Craft the prompt with\nllm-author:prompt-engineering"];
   ctx      [shape=diamond, label="Does it stand alone for a zero-context\nreader — every fact inline or in a named file?"];
-  val      [shape=diamond, label="Is every value concrete — no placeholders,\nno invented referents — and every referent\nthis session did not verify marked as such?"];
+  val      [shape=diamond, label="Is every value concrete — no placeholders,\nno invented referents, no set re-typed from\na named source — and every referent\nthis session did not verify marked as such?"];
   fix      [shape=box, label="Send it back through prompt-engineering\nwith the gap named"];
   caller   [shape=diamond, label="Invoked by a workflow step\nfor a body to dispatch?"];
   return   [shape=box, label="Hand the finished prompt to the\ninvoking workflow; no delivery question"];
@@ -81,7 +81,9 @@ Reread the draft as the receiver — a session that knows only what the prompt s
 
 ## Write concrete, real values
 
-Take every commit hash, file path, class or symbol name, line number, and test count from this session's context, and write the exact value — not a vague placeholder ("the config file") and not an invented one that merely looks right. A referent this session has not itself verified — a path, symbol, or enumerated set written from recollection — is marked for the receiver to confirm rather than presented as fact. For anything this session does not hold, the prompt must tell the receiver how to obtain it — run the command, read the file. If you find a placeholder, an invented value, or an unmarked recollection, send the draft back through prompt-engineering to fix it.
+Read `references/referent-verification.md`, then apply its rule to every referent the draft cites.
+
+Take every commit hash, file path, class or symbol name, line number, and test count from this session's context, and write the exact value — not a vague placeholder ("the config file") and not an invented one that merely looks right. A referent this session has not itself verified — a path, symbol, or enumerated set written from recollection — is marked for the receiver to confirm rather than presented as fact. For anything this session does not hold, the prompt must tell the receiver how to obtain it — run the command, read the file. If you find a placeholder, an invented value, a set re-typed from a named source, or an unmarked recollection, send the draft back through prompt-engineering to fix it.
 
 ## Hand the finished prompt to the invoking workflow
 

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.15.0] - 2026-12-18
+
+### Changed
+
+- `writing-handoff-prompts` reads the referent-verification rule from its own `references/referent-verification.md` when it checks the draft's values, so the rule applies on Claude Code, Codex and pi alike. The rule moved there from `rules/referent-verification.md`; copy it from the new path to `~/.claude/rules/` for session-wide use. The value check also sends back a draft that re-types a set a named source holds, as the rule requires
+
+### Removed
+
+- The `hooks/` that delivered the rule on Claude Code (`PostToolUse` on the skill, `UserPromptSubmit` on prompts that mention a handoff) and their BATS tests under `plugin-tests/llm-author/`. A handoff written without invoking `writing-handoff-prompts` no longer receives the rule from the plugin on Claude Code
+
 ## [3.14.2] - 2026-11-03
 
 ### Fixed

@@ -77,7 +77,7 @@ Then install `llm-author` from the Codex plugin browser and start a new session.
 - Crafts a self-contained handoff prompt with the `llm-author:prompt-engineering` skill (nested), so every needed fact is stated inline or reachable by an explicit file reference
 - Includes (research-informed) a one-line mission, an explicit first action, a "settled vs. open" list, a "trust the code, not this prompt" directive, an escalation / stop-and-ask boundary, and evidence-based done criteria — omitting any section or clause an invoking wrapper declares its own blocks own
 - Uses only values that are concrete (no placeholders) and real (not invented) — for anything unknown, it writes how the receiver obtains the value; a referent the session did not verify is marked for the receiver to confirm, and author-added connective claims no source states are labeled author premises
-- Pairs with the plugin's `rules/referent-verification.md`: hooks deliver that rule whenever the skill is invoked or a prompt asks for a handoff (Claude Code only; Codex sessions do not receive hook deliveries). Copy the rule to `~/.claude/rules/` to apply it to every artifact session-wide
+- Reads the referent-verification rule in `skills/writing-handoff-prompts/references/referent-verification.md` when it checks the draft's values, and applies it to every referent the prompt cites, on every host. Copy the rule to `~/.claude/rules/` to apply it to every artifact session-wide
 - Presents the prompt, then asks whether to save it to a file or copy it to the clipboard (no default); when a workflow step invoked it for a body to dispatch, it hands the finished prompt back to that workflow instead of asking
 
 ### Writing Session Feedback
@@ -155,12 +155,6 @@ llm-author/
 ├── .codex-plugin/
 │   └── plugin.json              # Codex plugin manifest
 ├── docs/                        # Source documentation (47 files)
-├── hooks/
-│   ├── hooks.json               # PostToolUse (Skill) + UserPromptSubmit rule delivery
-│   └── scripts/
-│       └── inject-handoff-rule.sh
-├── rules/
-│   └── referent-verification.md # Shipped rule; hook-delivered, copyable to ~/.claude/rules/
 ├── skills/
 │   ├── content-editing/
 │   │   └── SKILL.md             # Content editing skill
@@ -169,7 +163,8 @@ llm-author/
 │   │   ├── assets/templates/    # Canonical rules-file skeleton
 │   │   └── references/          # On-demand depth for optimization passes
 │   ├── writing-handoff-prompts/
-│   │   └── SKILL.md             # Handoff-prompt writing skill (model-invocable)
+│   │   ├── SKILL.md             # Handoff-prompt writing skill (model-invocable)
+│   │   └── references/          # Referent-verification rule, copyable to ~/.claude/rules/
 │   ├── writing-session-feedback/
 │   │   └── SKILL.md             # Session-feedback writing skill (model-invocable)
 │   └── prompt-engineering/
