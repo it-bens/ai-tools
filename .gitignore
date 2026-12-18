@@ -25,6 +25,9 @@
 !.claude/settings.json
 !.claude/hook-contexts/
 
+# pi project package installs
+.pi/npm/
+
 # Logs
 *.log
 
