@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.16.0] - 2026-12-18
+
+### Added
+
+- pi support: `package.json` makes the plugin the npm package `@it-bens-ai/llm-author`, which ships the five skills. Install it with `pi install npm:@it-bens-ai/llm-author`. pi names the skills without the plugin prefix and ignores the `model`, `user-invocable`, and `allowed-tools` frontmatter
+
+### Changed
+
+- `writing-handoff-prompts` and `writing-session-feedback` name the skill they craft with as `prompt-engineering (llm-author)` instead of `llm-author:prompt-engineering`, so the name also matches the skill on pi. Their `allowed-tools` entry keeps the Claude Code name
+
 ## [3.15.0] - 2026-12-18
 
 ### Changed

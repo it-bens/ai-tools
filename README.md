@@ -1,6 +1,6 @@
 # ITB AI Tools
 
-A collection of AI coding and productivity tools — skills, agents, hooks, and more — for Claude Code, Codex, and other AI coding assistants.
+A collection of AI coding and productivity tools — skills, agents, hooks, and more — for Claude Code, Codex, pi, and other AI coding assistants.
 
 ## Installation
 
@@ -28,26 +28,36 @@ codex plugin marketplace add it-bens/ai-tools
 
 Then start Codex, open `/plugins`, and install any plugin marked as compatible below.
 
+### pi
+
+Install a plugin marked as pi-compatible below from npm:
+
+```bash
+pi install npm:@it-bens-ai/<plugin-name>
+```
+
+No package bundles another plugin. When a plugin uses another plugin's skills, install both packages.
+
 ## Available Plugins
 
-| Plugin | Description | Category | Codex compatibility |
-|---|---|---|:---:|
-| [behavior-diagnostics](./plugins/behavior-diagnostics/) | Debug AI tooling behavior with root cause analysis and honest self-diagnosis across sessions | Development | ❌ |
-| [codex-integration](./plugins/codex-integration/) | Claude Code integration that consults OpenAI Codex for fresh perspective — auto-escalation when stuck, on-demand second opinions, and web research | Development | ❌ |
-| [dependency-update-triage](./plugins/dependency-update-triage/) | Read-only assessment of a single dependency update before adoption. Three prongs: required code changes, enabled improvements (including testability), and latent-bug reach from an upstream fix, each grounded in host-codebase call sites. Bounds large changesets into changed/added/fixed-bug inventories with criticality ranking and per-candidate disposition, routes work across cheap/mid/strong model tiers, and detects ecosystem/forge/updater bot at runtime | Development | ✅ (fan-out runs inline) |
-| [explore-with-opus-enforcer](./plugins/explore-with-opus-enforcer/) | Enforces Opus model for Explore subagent for maximum exploration accuracy | Guardrails | ❌ |
-| [explore-with-sonnet-enforcer](./plugins/explore-with-sonnet-enforcer/) | Enforces Sonnet model for Explore subagent to prevent lossy Haiku summaries | Guardrails | ❌ |
-| [file-read](./plugins/file-read/) | Portable MCP `read_file` tool for local text files with `file_path`, `offset`, and `limit` arguments, returning line-numbered output so coding agents can avoid shell readers such as `cat`, `head`, `tail`, or `sed -n` | Development | ✅ |
-| [human-author](./plugins/human-author/) | Author content that reads like a human wrote it — currently ships the ai-slop-writing-fixer subagent that scrubs LLM-pattern violations and returns the fixed prose with a structured change report | Productivity | ❌ |
-| [llm-author](./plugins/llm-author/) | Author LLM-targeted content for Claude 5 (including Opus 5.5, Sonnet 5.5, and Haiku 5.5) and Claude 4, GPT-6 (including GPT-6.1 Sol and Terra) and GPT-5.6 (OpenAI), GLM 4.7, and Gemini 3: prompts, skills, agents, rules files, plus session handoff and feedback prompts (model-invoked on explicit request, an invoking workflow's dispatch step, or a dispatch message's report contract; crafted via prompt-engineering). Delivery is shaped by recipient, so a consuming skill can obtain a prompt body alone for dispatch to a worker process, or a session-scoped ruleset to author prompts from | Productivity | ✅ |
-| [memory-triage](./plugins/memory-triage/) | Audit the project's Claude Code auto-memory or Codex memory against three contracts (stale, polluting, extraction candidate), producing an approval-gated triage report with grounded verdicts, then applying approved cleanups with the store's integrity checks. A second skill lands approved extraction proposals into rule files, docs, skills, or enforcement sites with claim revalidation and routing-pointer confirmation | Productivity | ✅ (Codex memory changes apply at its next consolidation) |
-| [native-tools-enforcer](./plugins/native-tools-enforcer/) | Enforces native search tools (Grep/Glob on classic builds, bfs/ugrep on native macOS/Linux) via PreToolUse hook; SessionStart hook primes Claude with mode-appropriate directives; setup skill installs binaries and configures mode | Guardrails | ❌ |
-| [plan-with-opus-enforcer](./plugins/plan-with-opus-enforcer/) | Enforces Opus model for Plan subagent for maximum reasoning depth | Guardrails | ❌ |
-| [plan-with-sonnet-enforcer](./plugins/plan-with-sonnet-enforcer/) | Enforces Sonnet model for Plan subagent to ensure thorough architectural reasoning | Guardrails | ❌ |
-| [project-communication](./plugins/project-communication/) | Turn repository activity into platform-formatted posts — currently ships changelog-summarizing for Discord and Slack with scope grouping and anti-AI-slop validation via the `human-author:ai-slop-writing-fixer` subagent (auto-installed via `dependencies`) | Productivity | ❌ |
-| [redundant-read-blocker](./plugins/redundant-read-blocker/) | Prevent wasteful re-reads of unchanged files with smart range tracking and context decay | Guardrails | ❌ |
-| [work-orchestrator](./plugins/work-orchestrator/) | Opinionated orchestration of work through two delegation surfaces: dispatched workers — Codex CLI (GPT-6) and Claude subagents — with a task-strategy workflow, model and reasoning-effort routing, fenced write scopes, and independent two-worker verification; and sibling Claude Code sessions with session enumeration, mandatory dispatch-message blocks (SIBLING/SKILL/REPORT), topology-driven write ownership, and explicit stand-down closure. Ships 11 duty agent definitions that pin no model or effort; the routing table passes model and reasoning effort per spawn, and six definitions accept opt-in nested subagent delegation, stated explicitly in every dispatch. Both skills extendable via Pre-/Post- positions and recognized named configuration values; ships the hooks that deliver a project's per-skill extension files | Development | ❌ |
-| [work-orchestrator-extension-setup](./plugins/work-orchestrator-extension-setup/) | One-time setup skill that explores a project's gates, protected paths, conduct rules, recurring checkpoint types, and session topology, drafts the extension content conversationally, and writes the per-skill extension files for the work-orchestrator plugin, with a re-sync mode that audits them for drift. Long plugin and skill names prevent accidental invocation. Renamed from subagent-orchestrator-extension-setup | Development | ❌ |
+| Plugin | Description | Category | Codex compatibility | pi compatibility |
+|---|---|---|:---:|:---:|
+| [behavior-diagnostics](./plugins/behavior-diagnostics/) | Debug AI tooling behavior with root cause analysis and honest self-diagnosis across sessions | Development | ❌ | ❌ |
+| [codex-integration](./plugins/codex-integration/) | Claude Code integration that consults OpenAI Codex for fresh perspective — auto-escalation when stuck, on-demand second opinions, and web research | Development | ❌ | ❌ |
+| [dependency-update-triage](./plugins/dependency-update-triage/) | Read-only assessment of a single dependency update before adoption. Three prongs: required code changes, enabled improvements (including testability), and latent-bug reach from an upstream fix, each grounded in host-codebase call sites. Bounds large changesets into changed/added/fixed-bug inventories with criticality ranking and per-candidate disposition, routes work across cheap/mid/strong model tiers, and detects ecosystem/forge/updater bot at runtime | Development | ✅ (fan-out runs inline) | ❌ |
+| [explore-with-opus-enforcer](./plugins/explore-with-opus-enforcer/) | Enforces Opus model for Explore subagent for maximum exploration accuracy | Guardrails | ❌ | ❌ |
+| [explore-with-sonnet-enforcer](./plugins/explore-with-sonnet-enforcer/) | Enforces Sonnet model for Explore subagent to prevent lossy Haiku summaries | Guardrails | ❌ | ❌ |
+| [file-read](./plugins/file-read/) | Portable MCP `read_file` tool for local text files with `file_path`, `offset`, and `limit` arguments, returning line-numbered output so coding agents can avoid shell readers such as `cat`, `head`, `tail`, or `sed -n` | Development | ✅ | ❌ |
+| [human-author](./plugins/human-author/) | Author content that reads like a human wrote it — currently ships the ai-slop-writing-fixer subagent that scrubs LLM-pattern violations and returns the fixed prose with a structured change report | Productivity | ❌ | ❌ |
+| [llm-author](./plugins/llm-author/) | Author LLM-targeted content for Claude 5 (including Opus 5.5, Sonnet 5.5, and Haiku 5.5) and Claude 4, GPT-6 (including GPT-6.1 Sol and Terra) and GPT-5.6 (OpenAI), GLM 4.7, and Gemini 3: prompts, skills, agents, rules files, plus session handoff and feedback prompts (model-invoked on explicit request, an invoking workflow's dispatch step, or a dispatch message's report contract; crafted via prompt-engineering). Delivery is shaped by recipient, so a consuming skill can obtain a prompt body alone for dispatch to a worker process, or a session-scoped ruleset to author prompts from | Productivity | ✅ | ✅ |
+| [memory-triage](./plugins/memory-triage/) | Audit the project's Claude Code auto-memory or Codex memory against three contracts (stale, polluting, extraction candidate), producing an approval-gated triage report with grounded verdicts, then applying approved cleanups with the store's integrity checks. A second skill lands approved extraction proposals into rule files, docs, skills, or enforcement sites with claim revalidation and routing-pointer confirmation | Productivity | ✅ (Codex memory changes apply at its next consolidation) | ❌ |
+| [native-tools-enforcer](./plugins/native-tools-enforcer/) | Enforces native search tools (Grep/Glob on classic builds, bfs/ugrep on native macOS/Linux) via PreToolUse hook; SessionStart hook primes Claude with mode-appropriate directives; setup skill installs binaries and configures mode | Guardrails | ❌ | ❌ |
+| [plan-with-opus-enforcer](./plugins/plan-with-opus-enforcer/) | Enforces Opus model for Plan subagent for maximum reasoning depth | Guardrails | ❌ | ❌ |
+| [plan-with-sonnet-enforcer](./plugins/plan-with-sonnet-enforcer/) | Enforces Sonnet model for Plan subagent to ensure thorough architectural reasoning | Guardrails | ❌ | ❌ |
+| [project-communication](./plugins/project-communication/) | Turn repository activity into platform-formatted posts — currently ships changelog-summarizing for Discord and Slack with scope grouping and anti-AI-slop validation via the `human-author:ai-slop-writing-fixer` subagent (auto-installed via `dependencies`) | Productivity | ❌ | ❌ |
+| [redundant-read-blocker](./plugins/redundant-read-blocker/) | Prevent wasteful re-reads of unchanged files with smart range tracking and context decay | Guardrails | ❌ | ❌ |
+| [work-orchestrator](./plugins/work-orchestrator/) | Opinionated orchestration of work through two delegation surfaces: dispatched workers — Codex CLI (GPT-6) and Claude subagents — with a task-strategy workflow, model and reasoning-effort routing, fenced write scopes, and independent two-worker verification; and sibling Claude Code sessions with session enumeration, mandatory dispatch-message blocks (SIBLING/SKILL/REPORT), topology-driven write ownership, and explicit stand-down closure. Ships 11 duty agent definitions that pin no model or effort; the routing table passes model and reasoning effort per spawn, and six definitions accept opt-in nested subagent delegation, stated explicitly in every dispatch. Both skills extendable via Pre-/Post- positions and recognized named configuration values; ships the hooks that deliver a project's per-skill extension files | Development | ❌ | ❌ |
+| [work-orchestrator-extension-setup](./plugins/work-orchestrator-extension-setup/) | One-time setup skill that explores a project's gates, protected paths, conduct rules, recurring checkpoint types, and session topology, drafts the extension content conversationally, and writes the per-skill extension files for the work-orchestrator plugin, with a re-sync mode that audits them for drift. Long plugin and skill names prevent accidental invocation. Renamed from subagent-orchestrator-extension-setup | Development | ❌ | ❌ |
 
 ## Moved Plugins
 
@@ -70,8 +80,11 @@ itb-ai-tools/
 ├── .claude-plugin/
 │   └── marketplace.json            # Claude Code marketplace registry
 ├── .github/
-│   └── scripts/
-│       └── setup-bats.sh           # BATS test framework setup
+│   ├── scripts/
+│   │   └── setup-bats.sh           # BATS test framework setup
+│   └── workflows/
+│       ├── build-skills-for-web.yml # Claude Web ZIP releases
+│       └── npm-publish.yml         # Stages a plugin's npm package from its release tag
 ├── AGENTS.md                        # Shared Codex and Claude Code guidance
 ├── AGENTS.override.md               # Codex project-specific extension
 ├── CLAUDE.md                        # Claude Code wrapper for AGENTS.md
@@ -81,6 +94,7 @@ itb-ai-tools/
 │       │   └── plugin.json          # Claude Code manifest, when supported
 │       ├── .codex-plugin/
 │       │   └── plugin.json          # Codex manifest, when supported
+│       ├── package.json             # pi package manifest, when supported
 │       ├── skills/                  # Optional: Skills
 │       ├── agents/                  # Optional: Agents
 │       ├── hooks/                   # Optional: Hooks

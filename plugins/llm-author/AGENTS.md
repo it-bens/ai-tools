@@ -4,12 +4,14 @@
 
 ## Compatibility Contract
 
-This plugin must remain compatible with Claude Code and Codex.
+This plugin must remain compatible with Claude Code, Codex, and pi.
 
 - Claude Code uses `.claude-plugin/plugin.json`.
 - Codex uses `.codex-plugin/plugin.json` and the repository marketplace at `.agents/plugins/marketplace.json`.
+- pi uses `package.json`, published to npm as `@it-bens-ai/llm-author`. Its `files` list decides what the package ships: `skills/`, `README.md`, `CHANGELOG.md`, and `LICENSE`, without `.claude-web` markers.
 - Skill bodies and loaded references use host-neutral actions and rule-file concepts.
-- Preserve helpful Claude-specific frontmatter such as `model`, `user-invocable`, and `allowed-tools`; Codex may ignore unsupported fields.
+- A skill that names another skill of this plugin writes `<skill> (llm-author)`, for example `prompt-engineering (llm-author)`. pi names skills without the plugin prefix. `allowed-tools` keeps the Claude Code name `Skill(llm-author:<skill>)`.
+- Preserve helpful Claude-specific frontmatter such as `model`, `user-invocable`, and `allowed-tools`. Codex may ignore unsupported fields, and pi ignores all three.
 - Keep `.claude-web` markers and `project/` as intentional Claude Web compatibility assets.
 
 ## File Navigation
@@ -20,6 +22,7 @@ This plugin must remain compatible with Claude Code and Codex.
 | Update Claude Code plugin metadata | `.claude-plugin/plugin.json` |
 | Update Codex plugin metadata | `.codex-plugin/plugin.json` |
 | Update Codex marketplace registration | `.agents/plugins/marketplace.json` at the repository root |
+| Update pi package metadata or the files the npm package ships | `package.json` |
 | Modify skill behavior or triggers | `skills/prompt-engineering/SKILL.md` |
 | Modify content editing behavior | `skills/content-editing/SKILL.md` |
 | Modify rule-file writing behavior or triggers | `skills/rule-file-writing/SKILL.md` |
@@ -84,8 +87,8 @@ The `project/` directory provides Claude Web compatibility. When making signific
 
 After modifying the skill:
 
-1. Validate both plugin manifests and all changed skills
-2. Install or update the plugin in Claude Code and Codex
+1. Validate both plugin manifests, `package.json`, and all changed skills
+2. Install or update the plugin in Claude Code and Codex, and load it in pi for one run with `pi -e <path to plugins/llm-author>`
 3. Start a new session in each coding assistant
 4. Use trigger phrases to activate the skill
 5. Verify the skill loads and behaves as expected

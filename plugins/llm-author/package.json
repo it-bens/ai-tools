@@ -1,0 +1,22 @@
+{
+  "name": "@it-bens-ai/llm-author",
+  "version": "3.16.0",
+  "description": "Author and refine LLM-targeted prompts, skills, rule files, session handoffs, and session feedback.",
+  "license": "MIT",
+  "author": { "name": "Martin Bens", "email": "martin.bens@it-bens.de" },
+  "homepage": "https://github.com/it-bens/ai-tools/tree/main/plugins/llm-author#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/it-bens/ai-tools.git", "directory": "plugins/llm-author" },
+  "bugs": "https://github.com/it-bens/ai-tools/issues",
+  "keywords": ["pi-package", "llm-author", "prompt-engineering", "content-editing", "rule-file-writing", "handoff-prompts", "session-feedback", "skill"],
+  "pi": {
+    "skills": ["./skills"]
+  },
+  "files": [
+    "skills/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "!**/.claude-web"
+  ],
+  "publishConfig": { "access": "public" }
+}
