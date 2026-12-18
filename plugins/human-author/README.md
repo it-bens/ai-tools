@@ -21,7 +21,7 @@ pi install npm:@tintinweb/pi-subagents
 pi install npm:@it-bens-ai/human-author
 ```
 
-On pi the agent is dispatched as `ai-slop-writing-fixer`, without the `human-author:` prefix. It runs on `claude-sonnet-5-5`; when no configured provider offers that model, pi-subagents runs it on the session's model.
+On pi the agent is dispatched as `ai-slop-writing-fixer`, without the `human-author:` prefix. It runs on `claude-sonnet-5-5`; when that model is not available, pi-subagents runs it on another available model whose name matches, such as an older Sonnet, or on the session's model if none matches.
 
 ## Usage
 
