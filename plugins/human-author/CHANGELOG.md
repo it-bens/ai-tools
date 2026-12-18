@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `ai-slop-writing-fixer` pins `model: claude-sonnet-5-5` instead of the `sonnet` alias, because pi-subagents resolved `sonnet` to `claude-sonnet-5`. On Claude Code the agent no longer follows the `sonnet` alias to a newer model.
+- `ai-slop-writing-fixer` no longer sets `model: sonnet`. Its description tells the dispatching session to set a mid-tier model instead. A caller that sets no model runs the agent on the caller's own model.
 
 ## [1.1.3] - 2026-05-28
 

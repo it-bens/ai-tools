@@ -8,7 +8,7 @@ This plugin must remain compatible with Claude Code and pi.
 - pi uses `package.json`, published to npm as `@it-bens-ai/human-author`. The pi-subagents extension loads the agent from the `pi.subagents.agents` entry and dispatches it as `ai-slop-writing-fixer`. The `files` list decides what the package ships: `agents/`, `README.md`, `CHANGELOG.md`, and `LICENSE`.
 - Keep `"extensions": []` in the `pi` key. pi loads a local-path package that declares no `extensions`, `skills`, `prompts`, or `themes` as an extension, and startup fails.
 - The agent's frontmatter `name` must not contain `:`. pi-subagents skips such a file.
-- `model` names the full model ID `claude-sonnet-5-5`, which both hosts run. pi-subagents resolves the alias `sonnet` to the shortest available model ID that contains it, which can be an older model such as `claude-sonnet-5`.
+- The agent sets no `model`. Its description tells the dispatching session to set a mid-tier model, so a new model release needs no change to the agent file. pi-subagents resolves an alias such as `sonnet` to the shortest available model ID that contains it, which can be an older model such as `claude-sonnet-5`.
 - Keep `color`.
 
 ## Directory & File Structure
