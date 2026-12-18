@@ -1,6 +1,6 @@
 ---
 name: writing-handoff-prompts
-version: 3.15.0
+version: 3.16.0
 description: Use when the user explicitly asks to write a handoff prompt for a fresh, new, separate, or other session — for example to start a spec's implementation, apply review or report fixes, turn review findings into a change proposal, or continue work — in a session that will have none of this session's context. Invoke on such an explicit request or when an invoking workflow's step calls for a handoff body to dispatch — never proactively otherwise. Produces a self-contained handoff prompt (every needed fact stated inline or reachable by an explicit file reference; the work type, branch, commit and verification policy, and scope deduced from context), then offers to save it to a file or copy it to the clipboard — or, when a workflow step invoked it for a body to dispatch, hands the finished prompt back to that workflow instead of asking.
 model: sonnet
 user-invocable: false
@@ -9,13 +9,13 @@ allowed-tools: Skill(llm-author:prompt-engineering)
 
 # Writing Handoff Prompts
 
-The receiving session starts with **zero context**: everything it needs must be in the prompt or in a file the prompt names. Hand off *state, not a transcript* — the operational facts the next session acts on, not the conversation that produced them. Work from this session's context — do not gather new scope. Reading a source to check a referent the prompt already cites is verification, not scope. Craft the prompt with the `llm-author:prompt-engineering` skill, scale its detail to the size of the work, then deliver it per the recipient: handed back to an invoking workflow, offered to the user otherwise.
+The receiving session starts with **zero context**: everything it needs must be in the prompt or in a file the prompt names. Hand off *state, not a transcript* — the operational facts the next session acts on, not the conversation that produced them. Work from this session's context — do not gather new scope. Reading a source to check a referent the prompt already cites is verification, not scope. Craft the prompt with the `prompt-engineering` (llm-author) skill, scale its detail to the size of the work, then deliver it per the recipient: handed back to an invoking workflow, offered to the user otherwise.
 
 ```dot
 digraph handoff {
   start    [shape=doublecircle, label="User asks for a handoff prompt,\nor a workflow step calls for one"];
   deduce   [shape=box, label="Deduce the contextual requirements\n(work, sources, branch, commits, verify,\nscope, what's settled, what's uncertain)"];
-  craft    [shape=box, label="Craft the prompt with\nllm-author:prompt-engineering"];
+  craft    [shape=box, label="Craft the prompt with\nprompt-engineering (llm-author)"];
   ctx      [shape=diamond, label="Does it stand alone for a zero-context\nreader — every fact inline or in a named file?"];
   val      [shape=diamond, label="Is every value concrete — no placeholders,\nno invented referents, no set re-typed from\na named source — and every referent\nthis session did not verify marked as such?"];
   fix      [shape=box, label="Send it back through prompt-engineering\nwith the gap named"];
@@ -73,7 +73,7 @@ This is the specification you hand to the crafting skill. Include each section t
 
 ## Craft it with prompt-engineering
 
-Invoke the `llm-author:prompt-engineering` skill to write the prompt. Give it as the specification: the dimensions you deduced and the section list above, plus these two standing constraints it must honor — the prompt stands alone for a zero-context reader, and every value in it is concrete, with every referent this session did not verify marked as such. Take its output as the draft, then run the two checks below.
+Invoke the `prompt-engineering` (llm-author) skill to write the prompt. Give it as the specification: the dimensions you deduced and the section list above, plus these two standing constraints it must honor — the prompt stands alone for a zero-context reader, and every value in it is concrete, with every referent this session did not verify marked as such. Take its output as the draft, then run the two checks below.
 
 ## Make it stand alone for a zero-context reader
 

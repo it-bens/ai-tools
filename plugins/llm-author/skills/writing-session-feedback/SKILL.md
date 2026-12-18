@@ -1,6 +1,6 @@
 ---
 name: writing-session-feedback
-version: 3.15.0
+version: 3.16.0
 description: Use when the user explicitly asks to write feedback, a report, or a note for another session — typically the upstream session that defined the work this session just executed (it wrote the spec, performed the review, or made the plan), so that session can confirm the work was done correctly and calibrate its future specs and reviews. Invoke on such an explicit request or when the dispatch message that defined this session's work directs a feedback note as part of its report contract — never proactively otherwise. Produces a calibration note addressed to that session, anchored to the concrete change (branch, commit(s), verification state), then offers to save it to a file or copy it to the clipboard — or, when a dispatch's report contract directed the note, sends it to the directing session per that contract instead of asking.
 model: sonnet
 user-invocable: false
@@ -11,13 +11,13 @@ allowed-tools: Skill(llm-author:prompt-engineering)
 
 Write **calibration feedback** for the upstream session that defined the work (it wrote the spec, performed the review, or made the plan): where execution diverged from its framing and why, where reading the code changed the reasoning, and what it under-specified — so its next spec or review is sharper.
 
-You are reporting on your **own execution**, and a session reliably over-praises work it produced. Counter that: default to scrutiny, not approval; look as hard for what you got wrong, deviated on, or could not verify as for what you got right; and treat "it works" as a claim that needs evidence, not a conclusion. Address the recipient directly ("your spec", "you framed item 1.2 as…"), confirm what was sound and flag what was not, and anchor every claim to the concrete change. Work from this session's context alone. Craft the note with the `llm-author:prompt-engineering` skill, then deliver it per the recipient: sent to the directing session when a dispatch's report contract directed the note, offered to the user otherwise.
+You are reporting on your **own execution**, and a session reliably over-praises work it produced. Counter that: default to scrutiny, not approval; look as hard for what you got wrong, deviated on, or could not verify as for what you got right; and treat "it works" as a claim that needs evidence, not a conclusion. Address the recipient directly ("your spec", "you framed item 1.2 as…"), confirm what was sound and flag what was not, and anchor every claim to the concrete change. Work from this session's context alone. Craft the note with the `prompt-engineering` (llm-author) skill, then deliver it per the recipient: sent to the directing session when a dispatch's report contract directed the note, offered to the user otherwise.
 
 ```dot
 digraph feedback {
   start    [shape=doublecircle, label="User asks for feedback for another session,\nor the dispatch that defined this work directs one"];
   deduce   [shape=box, label="Deduce recipient, what they must\nevaluate, and the anchor"];
-  craft    [shape=box, label="Craft the note with\nllm-author:prompt-engineering"];
+  craft    [shape=box, label="Craft the note with\nprompt-engineering (llm-author)"];
   cal      [shape=diamond, label="Does each item teach the recipient\nsomething — and did I scrutinize my own\nwork as hard as I confirmed it?"];
   val      [shape=diamond, label="Does every claim carry real evidence\nfrom this session, with a confidence signal?"];
   fix      [shape=box, label="Send it back through prompt-engineering\nwith the item recast or the evidence supplied"];
@@ -67,7 +67,7 @@ This is the specification you hand to the crafting skill. Include each section t
 
 ## Craft it with prompt-engineering
 
-Invoke the `llm-author:prompt-engineering` skill to write the note. Give it as the specification: the dimensions you deduced and the section list above, plus these standing constraints it must honor — every item earns its place by teaching the recipient something, your own work is scrutinized as hard as it is confirmed, and every claim carries real evidence and a confidence signal. Take its output as the draft, then run the two checks below.
+Invoke the `prompt-engineering` (llm-author) skill to write the note. Give it as the specification: the dimensions you deduced and the section list above, plus these standing constraints it must honor — every item earns its place by teaching the recipient something, your own work is scrutinized as hard as it is confirmed, and every claim carries real evidence and a confidence signal. Take its output as the draft, then run the two checks below.
 
 ## Keep every item a calibration
 
