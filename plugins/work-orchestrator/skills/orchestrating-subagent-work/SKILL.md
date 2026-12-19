@@ -2,38 +2,20 @@
 name: orchestrating-subagent-work
 version: 5.1.3
 allowed-tools: Skill(llm-author:prompt-engineering)
-description: Use for substantial implementation or review work — multi-file changes, review rounds, verification passes — including when the work arrives as an assignment message from another session; invoke before the first codex dispatch, subagent spawn, or inline write. Takes the task plus the project's gates and fences; returns a stated strategy, the dispatched work, and per-item results each carrying its confirmation status. Routes every checkpoint to a codex tier or to a duty definition dispatched with an explicit model and reasoning effort, fences every worker write, and confirms every load-bearing result with a second independent worker. Does not dispatch before the strategy is stated, run without codex unless consent is on record in the conversation, or let a single-source result stand as final.
+description: Use for substantial implementation or review work — multi-file changes, review rounds, verification passes; invoke before the first codex dispatch, subagent spawn, or inline write. Takes the task plus the project's gates and fences; returns a stated strategy, the dispatched work, and per-item results each carrying its confirmation status. Routes every checkpoint to a codex tier or to a duty definition dispatched with an explicit model and reasoning effort, fences every worker write, and confirms every load-bearing result with a second independent worker. Does not dispatch before the strategy is stated, run without codex unless consent is on record in the conversation, or let a single-source result stand as final.
 ---
 
 # Orchestrating Subagent Work
 
-The session is the orchestrator: it owns specs, triage, adjudication, git, and write authority — and it conserves its own context by not re-doing worker verification. Workers never write by default; a worker writes only inside a write scope its checkpoint explicitly fences, and every worker-written change is diff-reviewed by an independent worker before it stands. Dispatched workers (codex, sonnet/haiku subagents) are stateless specialists that receive self-contained prompts; their results are confirmed by a second, independent worker, not by the orchestrator. A result confirmed by two workers (codex counts as a worker) is final — the orchestrator verifies something itself only when a deviation routes it there. No worker is dispatched before the workflow below reaches "Execute next strategy step". Sibling sessions are not dispatched workers: distributing work across sessions is `work-orchestrator:orchestrating-session-work`'s domain, and this skill governs the work executed inside a session.
+The session is the orchestrator: it owns specs, triage, adjudication, git, and write authority — and it conserves its own context by not re-doing worker verification. Workers never write by default; a worker writes only inside a write scope its checkpoint explicitly fences, and every worker-written change is diff-reviewed by an independent worker before it stands. Dispatched workers (codex, sonnet/haiku subagents) are stateless specialists that receive self-contained prompts; their results are confirmed by a second, independent worker, not by the orchestrator. A result confirmed by two workers (codex counts as a worker) is final — the orchestrator verifies something itself only when a deviation routes it there. No worker is dispatched before the workflow below reaches "Execute next strategy step".
 
 ## Workflow
-
-The workflow below can be extended by content earlier in context. Two shapes are recognized:
-
-1. **Pre / Post position instructions.** Five nodes carry a position name. Before executing such a node, check whether earlier context contains a section headed `## Pre-<position>`. If it does, execute its content as additional instructions, then continue with the node. After the node, do the same check for `## Post-<position>`. On a looping node, both checks run on every pass.
-2. **Named-value assignments.** This skill body and its references cite certain configuration values by backticked name alongside an inline default (for example `` `project.gates` ``). When such a name appears, check whether earlier context assigns a value to it. If yes, use the assigned value; otherwise use the inline default.
-
-| Position name | Node |
-|---|---|
-| `Preflight` | Run codex pre-flight |
-| `Strategy` | Build task strategy in conversation |
-| `Dispatch` | Execute next strategy step |
-| `Adapt` | Adapt strategy and announce the delta |
-| `Report` | Verify and report |
-
-Every other node takes no position, and no named value exists for the verification shape, the consent gate, or dual-confirmation closure. Every list-shaped named value appends to its universal list and never shortens it.
-
-Both checks default to no-op. When earlier context contains no matching section or assignment, the workflow runs entirely on the defaults documented inline. Extension content may cite project files by path; hand a cited path to a worker as required reading rather than reading it into the session, unless a node the session executes itself needs its content.
 
 ```dot
 digraph orchestrating_subagent_work {
     "Task needs dispatched workers" [shape=doublecircle];
     "Run codex pre-flight" [shape=box];
     "codex available?" [shape=diamond];
-    "codex_bias = codex-less requested?" [shape=diamond];
     "Codex-less consent on record in this conversation?" [shape=diamond];
     "Ask user: proceed without codex, or halt?" [shape=box];
     "User consents to codex-less run?" [shape=diamond];
@@ -51,9 +33,7 @@ digraph orchestrating_subagent_work {
 
     "Task needs dispatched workers" -> "Run codex pre-flight";
     "Run codex pre-flight" -> "codex available?";
-    "codex available?" -> "codex_bias = codex-less requested?" [label="yes"];
-    "codex_bias = codex-less requested?" -> "Codex-less consent on record in this conversation?" [label="yes"];
-    "codex_bias = codex-less requested?" -> "Build task strategy in conversation" [label="no"];
+    "codex available?" -> "Build task strategy in conversation" [label="yes"];
     "codex available?" -> "Codex-less consent on record in this conversation?" [label="no"];
     "Codex-less consent on record in this conversation?" -> "Build task strategy in conversation" [label="yes"];
     "Codex-less consent on record in this conversation?" -> "Ask user: proceed without codex, or halt?" [label="no"];
@@ -84,13 +64,9 @@ Run this node at task entry before any planning or dispatch, and again whenever 
 
 Search the current conversation for an explicit user statement authorizing work without codex. It counts only when it names this task or is an unqualified general authorization; when it is unclear whether an earlier, narrower statement covers the current task, the answer is no. Only statements in this conversation count — memory files, prior sessions, and inferred preferences never do.
 
-### codex_bias = codex-less requested?
-
-If `routing.codex_bias` is `codex-less`, route to the codex-less consent check even when codex is available. Otherwise continue to strategy.
-
 ### Ask user: proceed without codex, or halt?
 
-Use AskUserQuestion. Present exactly two options: proceed without codex (name the substitutions from the routing table that will apply), or halt (restore codex, or drop the codex-less bias). Dispatch nothing — including claude-only workers for "independent" parts of the task — while this question is open. Partial dispatch before consent is a violation.
+Use AskUserQuestion. Present exactly two options: proceed without codex (name the substitutions from the routing table that will apply), or halt (restore codex). Dispatch nothing — including claude-only workers for "independent" parts of the task — while this question is open. Partial dispatch before consent is a violation.
 
 ### HALT: blocked on codex
 
@@ -104,8 +80,6 @@ Read `references/model-routing.md` and apply it. State the strategy as a compact
 2. Per checkpoint: actor (codex model / duty definition and claude model / session), effort, and dispatch order (codex dispatches sequential; read-only subagent fan-outs may run parallel to a background codex run) — plus any routing-table optional pass being omitted, and, per checkpoint whose actor's definition permits the Agent tool, whether its dispatch delegates nested subagents. Nested delegation is off by default; declare it on only when the user asked for it in this conversation or the checkpoint's scope makes the delegable legwork plain, and name that reason. Either way the dispatch states the choice explicitly.
 3. Verification: which independent worker confirms which output. Default shape: every load-bearing result reaches two-worker confirmation — producer plus an independent confirmer. A result is load-bearing when it feeds a write to the tree, a reported conclusion, or a checkpoint closure; when unsure, it is load-bearing. Sandbox gate claims are re-run outside the sandbox by a worker, not the orchestrator.
 4. Named assumptions whose breach triggers adaptation — always including any stated deadline or token/quota budget.
-
-Consult `routing.codex_bias` (unset = session decides per the table) when assigning actors, and declare the active bias among the named assumptions.
 
 Dispatch immediately after stating the strategy; do not wait for approval or acknowledgement. The first arrival at this node always produces the full strategy message — including when it was reached through the consent gate. Only on re-entry after a mid-task adaptation does the announced delta serve as the strategy amendment; update the affected checkpoints and do not restate the rest.
 
@@ -136,14 +110,12 @@ Adjudicate on the worker's final verdict — per-item status, deviations, the no
 Read the derived ruleset file before building each worker prompt, and phrase the prompt per its rules for the family this checkpoint's actor belongs to. The blocks and their content do not change with the family.
 
 - Codex dispatches: additionally read `references/codex-dispatch.md` for invocation hygiene and the re-validation loop. Codex runs through the CLI only (`codex exec`); never through an MCP transport.
-- Subagent spawns: set `subagent_type` to the duty definition the routing table names (`work-orchestrator:<definition>`), and pass the row's effective model and effort as the spawn's `model` and `effort` arguments on every spawn — the definitions pin neither, so an omitted argument runs on whatever the session supplies. Spawn the worker without a name — a named worker's final message does not arrive on its own. A checkpoint that genuinely needs a named worker states sending the final message as that worker's last action, inside its prompt's output contract (REPORT for implementers, OUT otherwise). When a worker finishes and its final message has not arrived, extract only the final assistant block from that worker's persisted transcript under `~/.claude/projects/<project-slug>/<session-id>/subagents/`; never read such a transcript whole. A worker's claim to have sent its final message never substitutes for the message itself. Every subagent dispatch carries the nested-subagent directive per that reference's §Nested subagents — the strategy's per-checkpoint declaration picks the form, and absent a declaration the form is spawn-none. Include the honesty and fail-hard directives the worker must follow; workers inherit nothing from the session. The orchestrator stays the sole file writer unless a checkpoint explicitly fences a worker's write scope.
+- Subagent spawns: set `subagent_type` to the duty definition the routing table names (`work-orchestrator:<definition>`), and pass the row's effective model and effort as the spawn's `model` and `effort` arguments on every spawn — the definitions pin neither, so an omitted argument runs on whatever the session supplies. Spawn the worker without a name — a named worker's final message does not arrive on its own. A checkpoint that genuinely needs a named worker states sending the final message as that worker's last action, inside its prompt's output contract (REPORT for implementers, OUT otherwise). When a worker finishes and its final message has not arrived, extract only the final assistant block from that worker's persisted transcript under `~/.claude/projects/<project-slug>/<session-id>/subagents/`; never read such a transcript whole. A worker's claim to have sent its final message never substitutes for the message itself. Every subagent dispatch carries the nested-subagent directive per `references/worker-prompts.md` §Nested subagents — the strategy's per-checkpoint declaration picks the form, and absent a declaration the form is spawn-none. Include the honesty and fail-hard directives the worker must follow; workers inherit nothing from the session. The orchestrator stays the sole file writer unless a checkpoint explicitly fences a worker's write scope.
 - Any result handed to the user mid-task carries an explicit per-item confirmation status (dual-confirmed / single-source / unverified); single-source and unverified items are labeled as such and never presented as final.
 
 ### Deviation or unforeseen problem?
 
 Check after every dispatch returns and whenever new information arrives between dispatches. Deviation triggers: dispatch failure or timeout; codex auth/quota loss; results contradicting a named strategy assumption; scope larger than decomposed; gate failure; a worker returning empty, off-profile, or out-of-scope output; a worker finishing without its final message arriving; a worker having written files it was not fenced to write; the user's time or budget constraint no longer fitting the remaining strategy; codex availability regained (a user statement or restored access) during a codex-less run; producer and confirmer disagreeing about a result; a result unable to obtain its second confirmation; orchestrator-observed evidence of a defect in a result already marked final.
-
-`deviation.additional_triggers` adds project triggers to this list; default if not otherwise stated: the triggers above only. Assignments append — no assignment removes a listed trigger.
 
 ### Adapt strategy and announce the delta
 
