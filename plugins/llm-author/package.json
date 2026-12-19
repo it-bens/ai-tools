@@ -1,6 +1,6 @@
 {
   "name": "@it-bens-ai/llm-author",
-  "version": "3.16.0",
+  "version": "3.17.0",
   "description": "Author and refine LLM-targeted prompts, skills, rule files, session handoffs, and session feedback.",
   "license": "MIT",
   "author": { "name": "Martin Bens", "email": "martin.bens@it-bens.de" },
