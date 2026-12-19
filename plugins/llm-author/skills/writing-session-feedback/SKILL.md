@@ -17,6 +17,8 @@ You are reporting on your **own execution**, and a session reliably over-praises
 digraph feedback {
   start    [shape=doublecircle, label="User asks for feedback for another session,\nor the dispatch that defined this work directs one"];
   deduce   [shape=box, label="Deduce recipient, what they must\nevaluate, and the anchor"];
+  pe_gate  [shape=diamond, label="Is prompt-engineering (llm-author) loaded\nin this session, its SKILL.md read in full?"];
+  pe_stop  [shape=octagon, style=filled, fillcolor=red, label="STOP. Load prompt-engineering now"];
   craft    [shape=box, label="Craft the note with\nprompt-engineering (llm-author)"];
   cal      [shape=diamond, label="Does each item teach the recipient\nsomething — and did I scrutinize my own\nwork as hard as I confirmed it?"];
   val      [shape=diamond, label="Does every claim carry real evidence\nfrom this session, with a confidence signal?"];
@@ -27,7 +29,11 @@ digraph feedback {
   deliver  [shape=box, label="Write the file or copy to the clipboard\nper the answer"];
   done     [shape=doublecircle, label="Done"];
 
-  start -> deduce -> craft -> cal;
+  start -> deduce -> pe_gate;
+  pe_gate -> pe_stop [label="no"];
+  pe_stop -> pe_gate;
+  pe_gate -> craft [label="yes"];
+  craft -> cal;
   cal -> fix [label="no"];
   fix -> craft;
   cal -> val [label="yes"];
@@ -66,6 +72,8 @@ This is the specification you hand to the crafting skill. Include each section t
 11. **Open items** — anything left for the user or the recipient to resolve.
 
 ## Craft it with prompt-engineering
+
+**STOP. Do not draft anything before the `prompt-engineering` (llm-author) skill is loaded in this session and its SKILL.md is read in full.** Load it now if it is not. This applies to every note, however short. Applying its rules from memory or from a partial read does not count.
 
 Invoke the `prompt-engineering` (llm-author) skill to write the note. Give it as the specification: the dimensions you deduced and the section list above, plus these standing constraints it must honor — every item earns its place by teaching the recipient something, your own work is scrutinized as hard as it is confirmed, and every claim carries real evidence and a confidence signal. Take its output as the draft, then run the two checks below.
 

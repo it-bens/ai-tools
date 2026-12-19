@@ -15,8 +15,12 @@ The receiving session starts with **zero context**: everything it needs must be 
 digraph handoff {
   start    [shape=doublecircle, label="User asks for a handoff prompt,\nor a workflow step calls for one"];
   deduce   [shape=box, label="Deduce the contextual requirements\n(work, sources, branch, commits, verify,\nscope, what's settled, what's uncertain)"];
+  pe_gate  [shape=diamond, label="Is prompt-engineering (llm-author) loaded\nin this session, its SKILL.md read in full?"];
+  pe_stop  [shape=octagon, style=filled, fillcolor=red, label="STOP. Load prompt-engineering now"];
   craft    [shape=box, label="Craft the prompt with\nprompt-engineering (llm-author)"];
   ctx      [shape=diamond, label="Does it stand alone for a zero-context\nreader — every fact inline or in a named file?"];
+  rv_gate  [shape=diamond, label="Is references/referent-verification.md\nread in full in this session?"];
+  rv_stop  [shape=octagon, style=filled, fillcolor=red, label="STOP. Read it now"];
   val      [shape=diamond, label="Is every value concrete — no placeholders,\nno invented referents, no set re-typed from\na named source — and every referent\nthis session did not verify marked as such?"];
   fix      [shape=box, label="Send it back through prompt-engineering\nwith the gap named"];
   caller   [shape=diamond, label="Invoked by a workflow step\nfor a body to dispatch?"];
@@ -25,10 +29,17 @@ digraph handoff {
   deliver  [shape=box, label="Write the file or copy to the clipboard\nper the answer"];
   done     [shape=doublecircle, label="Done"];
 
-  start -> deduce -> craft -> ctx;
+  start -> deduce -> pe_gate;
+  pe_gate -> pe_stop [label="no"];
+  pe_stop -> pe_gate;
+  pe_gate -> craft [label="yes"];
+  craft -> ctx;
   ctx -> fix [label="no"];
   fix -> craft;
-  ctx -> val [label="yes"];
+  ctx -> rv_gate [label="yes"];
+  rv_gate -> rv_stop [label="no"];
+  rv_stop -> rv_gate;
+  rv_gate -> val [label="yes"];
   val -> fix [label="no"];
   val -> caller [label="yes"];
   caller -> return [label="yes"];
@@ -73,6 +84,8 @@ This is the specification you hand to the crafting skill. Include each section t
 
 ## Craft it with prompt-engineering
 
+**STOP. Do not draft anything before the `prompt-engineering` (llm-author) skill is loaded in this session and its SKILL.md is read in full.** Load it now if it is not. This applies to every handoff, however short. Applying its rules from memory or from a partial read does not count.
+
 Invoke the `prompt-engineering` (llm-author) skill to write the prompt. Give it as the specification: the dimensions you deduced and the section list above, plus these two standing constraints it must honor — the prompt stands alone for a zero-context reader, and every value in it is concrete, with every referent this session did not verify marked as such. Take its output as the draft, then run the two checks below.
 
 ## Make it stand alone for a zero-context reader
@@ -80,6 +93,8 @@ Invoke the `prompt-engineering` (llm-author) skill to write the prompt. Give it 
 Reread the draft as the receiver — a session that knows only what the prompt says. For every decision, value, and rationale it relies on, confirm the prompt states it inline or points to a named file that holds it. Where the draft leans on shared memory ("the analysis we did", "the agreed approach"), name the gap and send it back through prompt-engineering with the statement or file reference supplied.
 
 ## Write concrete, real values
+
+**STOP. Do not check any referent before `references/referent-verification.md` is read in full in this session.** Read it now if it is not. This applies to every handoff, however short. Recollection of its rule or a partial read does not count.
 
 Read `references/referent-verification.md`, then apply its rule to every referent the draft cites.
 

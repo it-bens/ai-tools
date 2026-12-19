@@ -40,7 +40,7 @@ Apply reasoning to understand:
 
 Then optimize for clarity and impact while preserving all substantive content. Personas and "You are …" identity openers are not substantive content.
 
-Because Claude 5 is the default target, apply "less is more" by default: Claude 5 exercises judgment, so cutting over-constraint (absolute rules, repetition, worked examples that narrow exploration) improves output. This relaxes the preserve-everything default above — keep substantive directives, but drop scaffolding that compensated for weaker instruction-following. For Claude 4 or earlier targets, keep the preserve-everything default. See `references/claude-5-guide.md#optimizing-llm-targeted-content-for-claude-5`.
+Because Claude 5 is the default target, apply "less is more" by default: Claude 5 exercises judgment, so cutting over-constraint (absolute rules, repetition, worked examples that narrow exploration) improves output. This relaxes the preserve-everything default above — keep substantive directives, but drop scaffolding that compensated for weaker instruction-following. For Claude 4 or earlier targets, keep the preserve-everything default. For "less is more" in more depth, read `references/claude-5-guide.md#optimizing-llm-targeted-content-for-claude-5`; whether you need it is your call.
 
 ## Workflow
 
@@ -50,48 +50,66 @@ digraph prompt_engineering {
     "Refining a prompt already generated this conversation?" [shape=diamond];
     "Refinement mode: ask what changes, deliver the full refined prompt" [shape=box];
     "Migrating existing content between model versions?" [shape=diamond];
+    "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" [shape=diamond];
+    "STOP. Read the migration guide now" [shape=octagon, style=filled, fillcolor=red];
     "Migration mode: use per-model guide checklists, deliver before/after" [shape=box];
     "Distilled ruleset for the invoking session to author prompts from?" [shape=diamond];
     "Ruleset mode: derive rules from the target-model guide and the session's artifact types" [shape=box];
     "Traditional prompt or LLM-targeted content?" [shape=diamond];
     "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" [shape=box];
-    "Phase 2: design strategy (techniques by complexity + target-model adaptation)" [shape=box];
+    "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)" [shape=box];
     "Target model?" [shape=diamond];
-    "Claude 5 default -> claude-5-guide" [shape=box];
+    "Claude 5 default (optional: claude-5-guide)" [shape=box];
+    "Ruleset mode, or target Sonnet 5.5 or Haiku 5.5?" [shape=diamond];
     "Claude 4 -> claude-4-guide" [shape=box];
     "GPT-6 / GPT-5.x (OpenAI) -> openai-gpt-guide" [shape=box];
     "GLM 4.7 -> glm-47-guide" [shape=box];
     "Gemini 3 -> gemini-3-guide (Deep Research -> gemini-3-deep-research-guide)" [shape=box];
+    "Is the guide this branch names read in full?" [shape=diamond];
+    "STOP. Read the target-model guide now" [shape=octagon, style=filled, fillcolor=red];
     "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" [shape=diamond];
-    "Phase 3: deliver the artifact (format by type, recipient, and platform)" [shape=doublecircle];
+    "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" [shape=diamond];
+    "STOP. Read that output-formats.md section now" [shape=octagon, style=filled, fillcolor=red];
+    "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)" [shape=doublecircle];
 
     "Prompt request" -> "Refining a prompt already generated this conversation?";
     "Refining a prompt already generated this conversation?" -> "Refinement mode: ask what changes, deliver the full refined prompt" [label="yes"];
-    "Refinement mode: ask what changes, deliver the full refined prompt" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)";
+    "Refinement mode: ask what changes, deliver the full refined prompt" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)";
     "Refining a prompt already generated this conversation?" -> "Migrating existing content between model versions?" [label="no"];
-    "Migrating existing content between model versions?" -> "Migration mode: use per-model guide checklists, deliver before/after" [label="yes"];
-    "Migration mode: use per-model guide checklists, deliver before/after" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)";
+    "Migrating existing content between model versions?" -> "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" [label="yes"];
+    "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" -> "STOP. Read the migration guide now" [label="no"];
+    "STOP. Read the migration guide now" -> "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?";
+    "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" -> "Migration mode: use per-model guide checklists, deliver before/after" [label="yes"];
+    "Migration mode: use per-model guide checklists, deliver before/after" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)";
     "Migrating existing content between model versions?" -> "Distilled ruleset for the invoking session to author prompts from?" [label="no"];
     "Distilled ruleset for the invoking session to author prompts from?" -> "Ruleset mode: derive rules from the target-model guide and the session's artifact types" [label="yes"];
     "Ruleset mode: derive rules from the target-model guide and the session's artifact types" -> "Target model?";
     "Distilled ruleset for the invoking session to author prompts from?" -> "Traditional prompt or LLM-targeted content?" [label="no"];
     "Traditional prompt or LLM-targeted content?" -> "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" [label="traditional"];
-    "Traditional prompt or LLM-targeted content?" -> "Phase 2: design strategy (techniques by complexity + target-model adaptation)" [label="LLM-targeted (skip Phase 1)"];
-    "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" -> "Phase 2: design strategy (techniques by complexity + target-model adaptation)";
-    "Phase 2: design strategy (techniques by complexity + target-model adaptation)" -> "Target model?";
-    "Target model?" -> "Claude 5 default -> claude-5-guide";
+    "Traditional prompt or LLM-targeted content?" -> "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)" [label="LLM-targeted (skip Phase 1)"];
+    "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" -> "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)";
+    "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)" -> "Target model?";
+    "Target model?" -> "Claude 5 default (optional: claude-5-guide)";
     "Target model?" -> "Claude 4 -> claude-4-guide";
     "Target model?" -> "GPT-6 / GPT-5.x (OpenAI) -> openai-gpt-guide";
     "Target model?" -> "GLM 4.7 -> glm-47-guide";
     "Target model?" -> "Gemini 3 -> gemini-3-guide (Deep Research -> gemini-3-deep-research-guide)";
-    "Claude 5 default -> claude-5-guide" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
-    "Claude 4 -> claude-4-guide" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
-    "GPT-6 / GPT-5.x (OpenAI) -> openai-gpt-guide" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
-    "GLM 4.7 -> glm-47-guide" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
-    "Gemini 3 -> gemini-3-guide (Deep Research -> gemini-3-deep-research-guide)" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
-    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)" [label="person: full wrapper, usage + testing"];
-    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)" [label="process: body only, no wrapper"];
-    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)" [label="invoking session: ruleset only"];
+    "Claude 5 default (optional: claude-5-guide)" -> "Ruleset mode, or target Sonnet 5.5 or Haiku 5.5?";
+    "Ruleset mode, or target Sonnet 5.5 or Haiku 5.5?" -> "Is the guide this branch names read in full?" [label="yes"];
+    "Ruleset mode, or target Sonnet 5.5 or Haiku 5.5?" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" [label="no"];
+    "Is the guide this branch names read in full?" -> "STOP. Read the target-model guide now" [label="no"];
+    "STOP. Read the target-model guide now" -> "Is the guide this branch names read in full?";
+    "Is the guide this branch names read in full?" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" [label="yes"];
+    "Claude 4 -> claude-4-guide" -> "Is the guide this branch names read in full?";
+    "GPT-6 / GPT-5.x (OpenAI) -> openai-gpt-guide" -> "Is the guide this branch names read in full?";
+    "GLM 4.7 -> glm-47-guide" -> "Is the guide this branch names read in full?";
+    "Gemini 3 -> gemini-3-guide (Deep Research -> gemini-3-deep-research-guide)" -> "Is the guide this branch names read in full?";
+    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)" [label="person: full wrapper, usage + testing"];
+    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" [label="process: body only, no wrapper"];
+    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" [label="invoking session: ruleset only"];
+    "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" -> "STOP. Read that output-formats.md section now" [label="no"];
+    "STOP. Read that output-formats.md section now" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?";
+    "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)" [label="yes"];
 }
 ```
 
@@ -136,6 +154,8 @@ When an invoking session asks for the distilled prompt-authoring rules it will w
 - Derive the rules from that target model's guide, and state each as a directive the session applies without reloading the guide.
 - Deliver the ruleset per `references/output-formats.md#14-session-scoped-rulesets`.
 
+**STOP. Do not deliver a ruleset before section 14 (Session-Scoped Rulesets) of `references/output-formats.md` is read in full in this session.** Read it now if it is not. This applies to every ruleset, however small. Recollection or a partial read does not count.
+
 ### Phase 2: Design Strategy
 
 Select appropriate techniques based on task complexity:
@@ -145,23 +165,20 @@ Select appropriate techniques based on task complexity:
 - Explicit output format specification
 - Relevant examples if format is critical
 
-**For complex tasks:**
+**For complex tasks** (for a technique in more depth, read its file in `references/techniques/`, and for a prompt-chain template `examples/prompt-chain-template.md`; whether you need them is your call):
 - Chain of thought prompting with XML structure
-  → See `references/techniques/chain-of-thought.md`
 - Multi-shot examples for consistency
-  → See `references/techniques/multishot-prompting.md`
 - Prompt chaining for multi-step workflows
-  → Technique: `references/techniques/prompt-chaining.md`; ready template: `examples/prompt-chain-template.md`
 
 **For optimization:**
 - Analyze current prompt structure and gaps
 - Identify specific failure modes
 - Remove personas and "You are …" identity openers: state the task directly and convert whatever they implied (tone, depth, audience) into explicit requirements — keep a persona only where it is the requested output (character roleplay)
-- Apply targeted improvements with documented rationale; document the before/after with `examples/optimization-report.md`
+- Apply targeted improvements with documented rationale, and document the before/after. For a report template, read `examples/optimization-report.md`; whether you need it is your call.
 
 ### Phase 3: Delivery
 
-Deliver the artifact as a markdown block optimized for its recipient and target platform. Choose the structure from the [Output Format](#output-format) table below (details in `references/output-formats.md`); for a system prompt, adapt `examples/system-prompt-template.md`.
+Deliver the artifact as a markdown block optimized for its recipient and target platform. Choose the structure from the [Output Format](#output-format) table below. For a format's full template, read its section of `references/output-formats.md`, and for a system prompt `examples/system-prompt-template.md`; whether you need them is your call, except for the sections a STOP below or in Ruleset Mode requires.
 
 **Person as recipient (Claude Web / Claude Desktop) — default:**
 - Complete prompt in a single code block
@@ -171,7 +188,8 @@ Deliver the artifact as a markdown block optimized for its recipient and target 
 **Process as recipient (an invoking workflow dispatches the artifact):**
 - Artifact body only — no wrapper, no usage instructions, no testing suggestions, and no API parameters the dispatch path cannot take
 - Every fact the recipient needs stated inline, and the caller's block names, order, and output contract kept verbatim
-- Details: `references/output-formats.md#13-dispatched-prompts`
+
+**STOP. Do not deliver a dispatched prompt before section 13 (Dispatched Prompts) of `references/output-formats.md` is read in full in this session.** Read it now if it is not. This applies to every dispatched prompt, however small. Recollection or a partial read does not count.
 
 **API format (only when explicitly requested):**
 - Include max_tokens and effort recommendations; temperature only for Claude 4 / earlier (Claude 5 rejects non-default temperature)
@@ -180,34 +198,32 @@ Deliver the artifact as a markdown block optimized for its recipient and target 
 
 ## Essential Techniques Reference
 
+For a technique below in more depth, read its file in `references/techniques/`; whether you need it is your call.
+
 ### Be Clear and Direct
 - Provide contextual information (purpose, audience, workflow)
 - Use numbered steps for sequential instructions
 - Specify exact output format requirements
 - Tell Claude what TO do, not what NOT to do
-→ Deep dive: `references/techniques/be-clear-and-direct.md`
 
 ### Use XML Tags
 - Separate prompt components: `<instructions>`, `<context>`, `<examples>`
 - Structure outputs: `<thinking>`, `<answer>`, `<analysis>`
 - Nest tags for hierarchical content
 - Be consistent with tag naming
-→ Deep dive: `references/techniques/xml-tags.md`
 
 ### Chain of Thought
 - Basic: "Think step-by-step"
 - Guided: Outline specific thinking steps
 - Structured: Use `<thinking>` and `<answer>` tags
 - Use for complex reasoning, analysis, or multi-step tasks
-- Claude 5: thinking is adaptive and on by default; the `<thinking>`/`<answer>` scaffolding and manual `budget_tokens` are Claude 4 / earlier patterns (see `references/claude-5-guide.md#adaptive-thinking`)
-→ Deep dive: `references/techniques/chain-of-thought.md`
+- Claude 5: thinking is adaptive and on by default; the `<thinking>`/`<answer>` scaffolding and manual `budget_tokens` are Claude 4 / earlier patterns (for adaptive thinking in more depth, read `references/claude-5-guide.md#adaptive-thinking`; whether you need it is your call)
 
 ### Multishot Prompting
 - Include 3-5 diverse, relevant examples
 - Wrap in `<examples>` tags with nested `<example>` tags
 - Cover edge cases and variations
 - Ensure examples match desired output format exactly
-→ Deep dive: `references/techniques/multishot-prompting.md`
 
 ### Roles (Do Not Use)
 - Do not write roles or personas into prompts
@@ -216,7 +232,6 @@ Deliver the artifact as a markdown block optimized for its recipient and target 
 - For domain accuracy, provide domain context and reference material
 - For a process recipient, state its authority and boundaries — act or report, what it may write, which tools it may use; that is capability context, not a persona
 - Sole exception: character roleplay, where the persona is the requested output
-→ Deep dive: `references/techniques/system-prompts-and-roles.md`
 
 ### Prefilling (API only, Claude 4.5 and earlier)
 - Start assistant response to enforce format
@@ -224,13 +239,14 @@ Deliver the artifact as a markdown block optimized for its recipient and target 
 - Maintain character in roleplay scenarios
 - Cannot end with trailing whitespace
 - Claude 5: prefill returns a 400 error — use Structured Outputs or a direct "respond without preamble" instruction instead
-→ Deep dive: `references/techniques/prefilling.md`
 
 ## Model-Generation Optimizations
 
 Claude 5 (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.1; legacy Opus 5, Sonnet 5, Fable 5) is the default target; Opus 5.5 is the recommended default model. Claude 4 (Opus 4.x, Sonnet 4.x) prompts often over-steer Claude 5, so re-tune them when migrating. Existing Haiku 4.5 prompts should perform well on Haiku 5.5 without changes.
 
 ### Claude 5 (default)
+
+**STOP. Do not derive a ruleset for a Claude 5 target, or write or adapt a prompt for Sonnet 5.5 or Haiku 5.5, before `references/claude-5-guide.md` is read in full in this session.** Read it now if it is not. This applies to every run, however small. Recollection or a partial read does not count. For any other Claude 5 target, read it for the per-model specifics (Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.1 / Opus 5 / Sonnet 5 / Fable 5) in more depth; whether you need it is your call.
 
 Claude 5 exercises more judgment and needs less scaffolding. Steer with the `effort` parameter and targeted, positive instructions.
 
@@ -255,9 +271,9 @@ Keep spawn counts low.
 
 **Breaking changes**: assistant prefill, `budget_tokens`, and non-default `temperature`/`top_p`/`top_k` return a 400 error; on Opus 5.5, Sonnet 5.5, and Fable 5.1 so does forced `tool_choice` (`any` / `tool`). Use adaptive thinking with `effort`, Structured Outputs instead of prefill, and `tool_choice: auto` plus strict tool use instead of forced tool choice.
 
-→ Full guide, per-model specifics (Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.1 / Opus 5 / Sonnet 5 / Fable 5), the Opus 5 → Opus 5.5, Sonnet 5 → Sonnet 5.5, and Haiku 4.5 → Haiku 5.5 checklists, and Claude 4 → 5 migration: `references/claude-5-guide.md`
-
 ### Claude 4 and earlier
+
+**STOP. Do not write or adapt a Claude 4 prompt before `references/claude-4-guide.md` is read in full in this session.** Read it now if it is not. This applies to every prompt, however small. Recollection or a partial read does not count.
 
 Claude 4 needs "above and beyond" behavior requested explicitly:
 - Request thoroughness ("Include as many relevant features and interactions as possible. Go beyond the basics.").
@@ -265,17 +281,19 @@ Claude 4 needs "above and beyond" behavior requested explicitly:
 - Add anti-reward-hacking wording for coding ("high-quality, general-purpose solution; don't hard-code test cases; say so if the task is unreasonable").
 - Prompt reflection on tool results before the next step.
 
-→ Full guide: `references/claude-4-guide.md`
-
 ## Model Migration (When Requested)
+
+**STOP. Do not migrate anything before the guide that holds the migration's per-model checklist is read in full in this session: `references/claude-5-guide.md` for a Claude target, `references/openai-gpt-guide.md` for a GPT target.** Read it now if it is not. This applies to every migration, however small. Recollection or a partial read does not count.
 
 When the user asks to migrate, re-tune, or update existing Claude 4 content (a prompt, skill, agent, or rules file) for Claude 5: diagnose and remove the carried-over Claude 4 scaffolding that now over-steers, rather than rewriting from scratch. Apply the re-tuning moves from the Claude 5 sections above: remove verification scaffolding when the target is Opus 5 (Fable 5 long-horizon runs keep it; Sonnet 5 keeps what it has; Sonnet 5.5 at `low` and Haiku 5.5 at `low`/`medium` take the guide's verification paragraph when they report code changes done without a check), soften aggressive triggers, give and cap subagent-delegation criteria, replace the 400-error API parameters (assistant prefill, `budget_tokens`, non-default `temperature`/`top_p`/`top_k`, and forced `tool_choice` on Opus 5.5, Sonnet 5.5, and Fable 5.1), plus, for LLM-targeted content, the "less is more" optimization principle. For Haiku 4.5 → Haiku 5.5, keep the prompt as it is, apply every item of the guide's Haiku 4.5 → Haiku 5.5 checklist, and tune prompt wording only for behavior you observe.
 
-For migrations between model versions, use the per-model checklists in `references/claude-5-guide.md` or `references/openai-gpt-guide.md`. Deliver a before/after so each change and its rationale stay visible: `references/output-formats.md#10-claude-4-to-claude-5-migrations`. Worked transformations: `examples/claude-4-to-5-migration.md`. Full per-model detail and the Claude 4 → 5 migration reference: `references/claude-5-guide.md`.
+For migrations between model versions, apply that guide's per-model checklist. Deliver a before/after so each change and its rationale stay visible. For the before/after template, read `references/output-formats.md#10-claude-4-to-claude-5-migrations`, and for worked transformations `examples/claude-4-to-5-migration.md`; whether you need them is your call.
 
 ## GPT-6 / GPT-5.6 (OpenAI) Adaptation (When Requested)
 
-When the user explicitly targets the GPT-6 family (GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna), GPT-5.6 (Sol, Terra, Luna), or another OpenAI GPT-5-family model: define the outcome, constraints, evidence, and completion bar, then leave the path to the model.
+When the user explicitly targets the GPT-6 family (GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna), GPT-5.6 (Sol, Terra, Luna), or another OpenAI GPT-5-family model: define the outcome, constraints, evidence, and completion bar, then leave the path to the model. For transformation examples, read `examples/openai-gpt-adaptation.md`; whether you need it is your call.
+
+**STOP. Do not write or adapt a GPT prompt before `references/openai-gpt-guide.md` is read in full in this session.** Read it now if it is not. It holds the API parameters, per-tier selection, the October 2026 GPT-6 Luna update, the GPT-6, GPT-6.1, and GPT-5.x migration, and the pre-5.6 baseline. This applies to every prompt, however small. Recollection or a partial read does not count.
 
 - Write outcome-first prompts with explicit success criteria and stop rules; remove step scripts.
 - State each instruction once and remove contradictions — conflicting rules destabilize GPT-5.6 more than missing detail.
@@ -285,11 +303,11 @@ When the user explicitly targets the GPT-6 family (GPT-6 Astra, GPT-6.1 Sol, GPT
 - API: Responses API, `reasoning.effort` (`none`, `low`, `medium`, `high`, `xhigh`, `max`; default `medium`; GPT-6 Astra and GPT-6.1 Sol have no `none`; for existing `minimal` requests, start with `low` and compare), `reasoning.mode: "pro"` for quality-first single answers.
 - GPT-6 family: choose Astra, GPT-6.1 Sol, GPT-6.1 Terra, or Luna by workload (Astra is the top tier; tier names do not keep their GPT-5.6 position); state that action requests authorize the work and that the user's instructions take precedence over skill guidelines; make instruction-file guidance conditional rather than blanket; bound re-verification; keep the confirmation tier for external writes and destructive actions. Evaluate each pattern per model; the guidance was observed on Astra.
 
-→ Full guide, API parameters, per-tier selection, the October 2026 GPT-6 Luna update, GPT-6, GPT-6.1, and GPT-5.x migration, and pre-5.6 baseline: `references/openai-gpt-guide.md`; transformation examples: `examples/openai-gpt-adaptation.md`
-
 ## GLM 4.7 Adaptation (When Requested)
 
-When the user explicitly targets GLM 4.7: it treats polite, buried instructions as optional, so make directives firm and front-loaded.
+When the user explicitly targets GLM 4.7: it treats polite, buried instructions as optional, so make directives firm and front-loaded. For transformation examples, read `examples/glm-47-adaptation.md`; whether you need it is your call.
+
+**STOP. Do not write or adapt a GLM 4.7 prompt before `references/glm-47-guide.md` is read in full in this session.** Read it now if it is not. It holds the full adaptations, patterns, and API config. This applies to every prompt, however small. Recollection or a partial read does not count.
 
 - Front-load all mandatory rules in the first 200 words.
 - Convert soft language to hard directives (MUST / ALWAYS / NEVER).
@@ -297,21 +315,19 @@ When the user explicitly targets GLM 4.7: it treats polite, buried instructions 
 - Add a self-verification block; force language with `ALWAYS respond in English`.
 - API: enable thinking, temperature 0.6–0.7, and GLM stop tokens.
 
-→ Full adaptations, patterns, and API config: `references/glm-47-guide.md`; transformation examples: `examples/glm-47-adaptation.md`
-
 ## Gemini 3 Adaptation (When Requested)
 
-When the user explicitly targets Gemini 3: it defaults to minimal output and handles long context differently than Claude.
+When the user explicitly targets Gemini 3: it defaults to minimal output and handles long context differently than Claude. For transformation examples, read `examples/gemini-3-adaptation.md`; whether you need it is your call.
 
-**Deep Research mode** — if the user mentions "deep research", citation-backed literature reviews, or extended autonomous web research, use `references/gemini-3-deep-research-guide.md` and `examples/gemini-3-deep-research.md` (autonomous 5–60 min runs, plan review, ~10% citation-error, explicit scope/temporal/source constraints). Otherwise apply standard adaptations:
+**STOP. Do not write or adapt a Gemini 3 prompt before the guide for its mode is read in full in this session: `references/gemini-3-deep-research-guide.md` for Deep Research, `references/gemini-3-guide.md` otherwise.** Read it now if it is not. This applies to every prompt, however small. Recollection or a partial read does not count.
+
+**Deep Research mode** — if the user mentions "deep research", citation-backed literature reviews, or extended autonomous web research, follow the Deep Research guide (autonomous 5–60 min runs, plan review, ~10% citation-error, explicit scope/temporal/source constraints); for a worked example, read `examples/gemini-3-deep-research.md`; whether you need it is your call. Otherwise apply standard adaptations:
 
 - Leave `temperature`, `top_p`, and `top_k` unset: Gemini 3.6 and later ignore them, and on earlier Gemini 3 models non-default values risk degraded reasoning.
 - Place instructions after long context; put constraints at the prompt end.
 - Request verbosity explicitly and always include 2–3 few-shot examples.
 - Control format with response-prefix strings; add a self-verification block.
 - Flash (routine, high-volume) vs Pro (complex) — identical prompting.
-
-→ Full adaptations, model selection, and API config: `references/gemini-3-guide.md`; transformation examples: `examples/gemini-3-adaptation.md`
 
 ## Output Format
 
@@ -364,28 +380,20 @@ Before I create this prompt, I have a few questions:
 
 ## Specialized Domains
 
+For a domain below in more depth, read its pattern in `references/prompt-patterns/` (index in its `README.md`); whether you need it is your call.
+
 ### Software Development
 - Code generation: completeness, error handling, best practices
-  → See `references/prompt-patterns/code-generation.md`
 - Code review: structured criteria, actionable feedback
-  → See `references/prompt-patterns/code-review.md`
 - Architecture: systematic exploration, trade-off analysis
-  → See `references/prompt-patterns/comparative-analysis.md`
 - Debugging: methodical problem-solving, hypothesis testing
-  → See `references/prompt-patterns/root-cause-analysis.md`
 
 ### Business & Analysis
 - Data analysis: clear insights, visualization recommendations
-  → See `references/prompt-patterns/structured-analysis.md`
 - Report generation: professional formatting, executive summaries
-  → See `references/prompt-patterns/chain-patterns.md`
 - Decision support: structured options, risk assessment
-  → See `references/prompt-patterns/comparative-analysis.md`
 
 ### Creative & Content
 - Writing: tone consistency, audience adaptation
-  → See `references/prompt-patterns/structured-content-generation.md`
 - Documentation: technical accuracy, user-friendliness
-  → See `references/prompt-patterns/documentation-generation.md`
 - Marketing: brand voice, conversion optimization
-  → See `references/prompt-patterns/text-rewriting.md`
