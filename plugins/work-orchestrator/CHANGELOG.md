@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed
+
+- The `orchestrating-session-work` skill and its `references/sessions-vs-subagents.md`. The plugin no longer distributes work to sibling Claude Code sessions. `orchestrating-subagent-work` no longer mentions sessions, and its description no longer triggers on an assignment message from another session.
+- The project extension mechanism: `EXTENSION.md`, the `hooks/` directory with the `PostToolUse` and `UserPromptSubmit` hooks and `inject-extension.sh`, the `<project_extension>` envelope, per-skill extension files under `.claude/extensions/work-orchestrator/`, the `Pre-<position>` / `Post-<position>` workflow positions and their BATS tests. Existing extension files are no longer read.
+- The `work-orchestrator-extension-setup` plugin, which wrote the extension files. It is removed from the marketplace.
+- Every named value. `orchestrating-subagent-work` now runs on the former defaults:
+  - `project.gates`: the GATES block enumerates the gates from the project's build configuration at dispatch time, still naming sandbox failures with their one fallback and the gates an independent worker re-runs.
+  - `project.protected_paths`: the orchestrator names protected paths per dispatch.
+  - `project.banned_commands`: the banned command classes are e2e suites, containers, device tooling and deployments.
+  - `project.skill_files`: the orchestrator names project skill files per dispatch when the scope warrants them, passed as a path with a read instruction.
+  - `project.conduct_rules`: the RULES block carries fail-hard, calibrated honesty and doc drift.
+  - `project.review_lenses`: the orchestrator names three to four lenses per scope.
+  - `routing.additions`: no rows are added; a task type the table lacks is routed by the closest profile.
+  - `routing.model_defaults` and `routing.effort_defaults`: a row's effective model and effort are the table's values, with escalations and the spawn guards applied.
+  - `deviation.additional_triggers`: the deviation trigger list is the listed triggers only.
+  - `sessions.topology` and `sessions.additional_triggers`: removed with the session skill.
+
+### Changed
+
+- `routing.codex_bias` is removed. The workflow's `codex_bias = codex-less requested?` decision is gone, so an available codex leads straight to the strategy node, and the strategy no longer declares a bias. The codex/claude implementer choice for a substantial batch of self-contained fixes is the strategy's own pick. A run without codex still passes through the codex-less consent check.
+- The fresh `codex exec` flag set is closed: `codex.extra_config` is removed, and an environment that seems to need another flag gets that addition announced as a deviation before dispatch.
+
 ## [5.1.3] - 2026-12-16
 
 ### Fixed

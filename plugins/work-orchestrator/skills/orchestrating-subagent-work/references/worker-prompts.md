@@ -4,12 +4,6 @@ Every dispatched worker gets the blocks of its dispatch shape — review, implem
 
 Every prompt is fully self-contained. A worker has no session context and must need none.
 
-## Extension content in worker prompts
-
-A named value assigned by project extension content is inlined verbatim into the block that cites it. A worker inherits nothing from the session, so a value it never sees does not apply to it.
-
-A named value that cites a project file by path passes as a path in SKILLS, not as inlined file content: codex reads it on disk under `-C <repo root>`, and a subagent is told to read it. Self-containment is satisfied by the path plus an explicit read instruction — never leave a worker to discover a file on its own.
-
 ## Review prompt blocks (in this order)
 
 | Block | Content |
@@ -19,8 +13,8 @@ A named value that cites a project file by path passes as a path in SKILLS, not 
 | SCOPE | File list or commit range; "the working tree is authoritative." Keep orchestration meta-files (run records, strategy documents) out of this block. |
 | CONTRACT | The governing spec contract, quoted verbatim. |
 | ADJ | Every adjudicated decision relevant to the scope, phrased: "documented accepted decisions — do not re-report unless the documented rationale no longer holds." The list must be complete for the scope; append every accepted-decision triage outcome to it and carry it into every subsequent review prompt. |
-| SKILLS | Project skill files as required reading, when the scope warrants them. `project.skill_files` names them with the scope condition that warrants each; default if not otherwise stated: none registered. |
-| LENS | Three to four named review lenses for the scope. `project.review_lenses` adds project lenses; default if not otherwise stated: none — name the lenses per scope. |
+| SKILLS | Project skill files as required reading, named per dispatch when the scope warrants them. Pass each as a path with an explicit read instruction, never as inlined content: codex reads it on disk under `-C <repo root>`, and a subagent is told to read it. |
+| LENS | Three to four review lenses, named per scope at dispatch. |
 | OUT | Output contract: findings as `file:line — severity (blocking \| non-blocking) — what and why`, ranked, or an explicit "no findings"; no fix proposals beyond naming the defect. |
 
 OUT and ADJ are mandatory in every review prompt.
@@ -30,11 +24,11 @@ OUT and ADJ are mandatory in every review prompt.
 | Block | Content |
 |---|---|
 | CTX | Repo root, branch, commit, tree state (clean, or the dirty-tree fence). |
-| FENCE | Named allowed files; no commit/stage/push; banned git verbs on a dirty tree; protected paths (`project.protected_paths`; default if not otherwise stated: none registered — name them per dispatch); banned command classes (`project.banned_commands`; default if not otherwise stated: e2e suites, containers, device tooling, deployments — assignments append to that list); for a subagent actor, the nested-subagent directive per §Nested subagents. |
-| SKILLS | Project skill files as required reading, per `project.skill_files` as above. |
-| RULES | Verbatim extracts of the project's conduct rules: fail-hard (no silent fallbacks), calibrated honesty (never claim an unrun gate passed), doc drift (every touched doc claim verified in the same change). `project.conduct_rules` adds further rules; default if not otherwise stated: those three — assignments append. |
+| FENCE | Named allowed files; no commit/stage/push; banned git verbs on a dirty tree; protected paths, named per dispatch; banned command classes: e2e suites, containers, device tooling, deployments; for a subagent actor, the nested-subagent directive per §Nested subagents. |
+| SKILLS | Project skill files as required reading, as in the review prompt's SKILLS block. |
+| RULES | The three conduct rules, stated in full: fail-hard (no silent fallbacks), calibrated honesty (never claim an unrun gate passed), doc drift (every touched doc claim verified in the same change). |
 | DESIGN | Per fix: defect with evidence, the decided design, explicit test duties, and the stop-and-report clause: "if the decided design contradicts what you find, STOP that item and report the contradiction; do not invent an alternative." |
-| GATES | The project's verification gates with exact commands (format, typecheck, lint, test). Name any gate known to fail inside a worker sandbox and its one permitted fallback. Name the gates an independent worker re-runs after the run returns. `project.gates` supplies all of this; default if not otherwise stated: enumerate the gates from the project's build configuration at dispatch time. |
+| GATES | The project's verification gates with exact commands (format, typecheck, lint, test). Name any gate known to fail inside a worker sandbox and its one permitted fallback. Name the gates an independent worker re-runs after the run returns. Enumerate the gates from the project's build configuration at dispatch time. |
 | REPORT | The worker's final message is the report and carries only the verdict: per-fix status, files touched, deviations, the honest not-verified list, anything the designs did not account for, and any reach outside the fence — at most 2,000 characters, nothing more. |
 
 When a fix's true scope crosses packages, enumerate every affected file AND state the scope quantifier. State the out-of-fence rule in DESIGN: where each file's change stands alone and the quantifier is contradicted by a shorter file list, the worker implements within the fence and reports the contradiction; where a fenced change would break code outside the fence (callers, implementers, or consumers of the changed behavior), the worker stops that item and reports the reach with its call sites. The test is whether code outside the fence still works, checked against the code and the gates.
