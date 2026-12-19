@@ -2,12 +2,12 @@
 name: orchestrating-subagent-work
 version: 5.1.3
 allowed-tools: Skill(llm-author:prompt-engineering)
-description: Use for substantial implementation or review work — multi-file changes, review rounds, verification passes; invoke before the first codex dispatch, subagent spawn, or inline write. Takes the task plus the project's gates and fences; returns a stated strategy, the dispatched work, and per-item results each carrying its confirmation status. Routes every checkpoint to a codex tier or to a duty definition dispatched with an explicit model and reasoning effort, fences every worker write, and confirms every load-bearing result with a second independent worker. Does not dispatch before the strategy is stated, run without codex unless consent is on record in the conversation, or let a single-source result stand as final.
+description: Use for substantial implementation or review work — multi-file changes, review rounds, verification passes; invoke before the first codex dispatch, subagent spawn, or inline write. Takes the task plus the project's gates and fences; returns a stated strategy, the dispatched work, and per-item results each carrying its confirmation status. Routes every checkpoint to a GPT tier or to a duty definition on a Claude tier dispatched with an explicit model and reasoning effort, fences every worker write, and confirms every load-bearing result with a second independent worker. Does not dispatch before the strategy is stated, run without codex unless consent is on record in the conversation, or let a single-source result stand as final.
 ---
 
 # Orchestrating Subagent Work
 
-The session is the orchestrator: it owns specs, triage, adjudication, git, and write authority — and it conserves its own context by not re-doing worker verification. Workers never write by default; a worker writes only inside a write scope its checkpoint explicitly fences, and every worker-written change is diff-reviewed by an independent worker before it stands. Dispatched workers (codex, sonnet/haiku subagents) are stateless specialists that receive self-contained prompts; their results are confirmed by a second, independent worker, not by the orchestrator. A result confirmed by two workers (codex counts as a worker) is final — the orchestrator verifies something itself only when a deviation routes it there. No worker is dispatched before the workflow below reaches "Execute next strategy step".
+The session is the orchestrator: it owns specs, triage, adjudication, git, and write authority — and it conserves its own context by not re-doing worker verification. Workers never write by default; a worker writes only inside a write scope its checkpoint explicitly fences, and every worker-written change is diff-reviewed by an independent worker before it stands. Dispatched workers (codex and claude subagents) are stateless specialists that receive self-contained prompts; their results are confirmed by a second, independent worker, not by the orchestrator. A result confirmed by two workers (codex counts as a worker) is final — the orchestrator verifies something itself only when a deviation routes it there. No worker is dispatched before the workflow below reaches "Execute next strategy step".
 
 ## Workflow
 
@@ -21,12 +21,13 @@ digraph orchestrating_subagent_work {
     "User consents to codex-less run?" [shape=diamond];
     "HALT: blocked on codex" [shape=octagon, style=filled, fillcolor=red];
     "Build task strategy in conversation" [shape=box];
-    "Derive worker-prompt rules for the assigned families" [shape=box];
+    "Derive worker-prompt rules for the assigned models" [shape=box];
     "Execute next strategy step" [shape=box];
     "Deviation or unforeseen problem?" [shape=diamond];
     "Adapt strategy and announce the delta" [shape=box];
     "Adaptation drops codex from a checkpoint?" [shape=diamond];
     "Adaptation restores codex to a checkpoint?" [shape=diamond];
+    "Adaptation assigns a model the ruleset does not cover?" [shape=diamond];
     "All checkpoints closed?" [shape=diamond];
     "Verify and report" [shape=box];
     "Task complete" [shape=doublecircle];
@@ -40,8 +41,8 @@ digraph orchestrating_subagent_work {
     "Ask user: proceed without codex, or halt?" -> "User consents to codex-less run?";
     "User consents to codex-less run?" -> "Build task strategy in conversation" [label="yes"];
     "User consents to codex-less run?" -> "HALT: blocked on codex" [label="no"];
-    "Build task strategy in conversation" -> "Derive worker-prompt rules for the assigned families";
-    "Derive worker-prompt rules for the assigned families" -> "Execute next strategy step";
+    "Build task strategy in conversation" -> "Derive worker-prompt rules for the assigned models";
+    "Derive worker-prompt rules for the assigned models" -> "Execute next strategy step";
     "Execute next strategy step" -> "Deviation or unforeseen problem?";
     "Deviation or unforeseen problem?" -> "All checkpoints closed?" [label="no"];
     "Deviation or unforeseen problem?" -> "Adapt strategy and announce the delta" [label="yes"];
@@ -49,7 +50,9 @@ digraph orchestrating_subagent_work {
     "Adaptation drops codex from a checkpoint?" -> "Codex-less consent on record in this conversation?" [label="yes"];
     "Adaptation drops codex from a checkpoint?" -> "Adaptation restores codex to a checkpoint?" [label="no"];
     "Adaptation restores codex to a checkpoint?" -> "Run codex pre-flight" [label="yes"];
-    "Adaptation restores codex to a checkpoint?" -> "Execute next strategy step" [label="no"];
+    "Adaptation restores codex to a checkpoint?" -> "Adaptation assigns a model the ruleset does not cover?" [label="no"];
+    "Adaptation assigns a model the ruleset does not cover?" -> "Derive worker-prompt rules for the assigned models" [label="yes"];
+    "Adaptation assigns a model the ruleset does not cover?" -> "Execute next strategy step" [label="no"];
     "All checkpoints closed?" -> "Execute next strategy step" [label="no"];
     "All checkpoints closed?" -> "Verify and report" [label="yes"];
     "Verify and report" -> "Task complete";
@@ -58,7 +61,7 @@ digraph orchestrating_subagent_work {
 
 ### Run codex pre-flight
 
-Run this node at task entry before any planning or dispatch, and again whenever an adaptation proposes restoring codex to a checkpoint. Ping codex as a fresh non-implementer dispatch per `references/codex-dispatch.md`, on the cheapest codex tier the routing table names at `low` effort, with the prompt `Reply with pong.` Codex is available when the dispatch exits zero; otherwise it is unavailable, and the report names the error line. Do not use `codex login status` as the check: it can report `Not logged in` while codex requests work. Report the pre-flight result in one line before continuing.
+Run this node at task entry before any planning or dispatch, and again whenever an adaptation proposes restoring codex to a checkpoint. Ping codex as a fresh non-implementer dispatch per `references/codex-dispatch.md`, on GPT tier 1 from the mapping table in `references/model-routing.md` at `low` effort, with the prompt `Reply with pong.` Codex is available when the dispatch exits zero; otherwise it is unavailable, and the report names the error line. Do not use `codex login status` as the check: it can report `Not logged in` while codex requests work. Report the pre-flight result in one line before continuing.
 
 ### Codex-less consent on record in this conversation?
 
@@ -83,11 +86,11 @@ Read `references/model-routing.md` and apply it. State the strategy as a compact
 
 Dispatch immediately after stating the strategy; do not wait for approval or acknowledgement. The first arrival at this node always produces the full strategy message — including when it was reached through the consent gate. Only on re-entry after a mid-task adaptation does the announced delta serve as the strategy amendment; update the affected checkpoints and do not restate the rest.
 
-### Derive worker-prompt rules for the assigned families
+### Derive worker-prompt rules for the assigned models
 
-Invoke `llm-author:prompt-engineering` in Ruleset mode once, after the strategy has named its actors. One invocation covers every family the strategy assigned. State all three inputs it resolves so it asks for none:
+Invoke `llm-author:prompt-engineering` in Ruleset mode once, after the strategy has named its actors; one invocation covers every model the strategy assigned. Coverage is per model, not per vendor: a ruleset derived for Sonnet 5.5 and Opus 5.5 does not cover Fable 5.2. On re-entry after an adaptation assigns a model the file does not cover, invoke Ruleset mode again for the uncovered models only and append the result to the same file. State all three inputs it resolves so it asks for none:
 
-- The model families in play. `gpt-6.1-sol` / `gpt-6.1-terra` are GPT-6.1 and `gpt-6-luna` is GPT-6; the `sonnet` alias resolves to Sonnet 5.5, a later Claude 5 release whose effort names are recalibrated against Sonnet 5's; opus spawns resolve to Opus 5.5, a later Claude 5 release whose effort names are not calibrated the same way Opus 5's are; the `haiku` alias resolves to Haiku 5.5, a Claude 5 release, by default; where the environment maps an alias to an older model, treat that actor as the family it resolves to.
+- The model families in play. GPT tiers map to `gpt-6-luna` (GPT-6), `gpt-6.1-terra` and `gpt-6.1-sol` (GPT-6.1), and `gpt-6.3-astra` (GPT-6.3). Claude tiers map to the `haiku` alias (Haiku 5.5, a Claude 5 release), the `sonnet` alias (Sonnet 5.5, a later Claude 5 release whose effort names are recalibrated against Sonnet 5's), the `opus` alias (Opus 5.5, a later Claude 5 release whose effort names are not calibrated the same way Opus 5's are), and the `fable` alias (Fable 5.2, a Claude 5 release); where the environment maps an alias to an older model, treat that actor as the family it resolves to. For a model `prompt-engineering`'s guides do not name, state the closest family they do name.
 - The dispatch path per family: a CLI process receiving a piped string for codex, a subagent spawn for a claude worker. Neither takes API parameters.
 - The two artifact types to be authored: review prompts and implementer prompts, per `references/worker-prompts.md`.
 
@@ -103,13 +106,13 @@ Write the returned ruleset to a non-permanent file outside the repository and st
 
 Dispatch the current checkpoint's worker per the strategy.
 
-Read `references/worker-prompts.md` before the first dispatch of any checkpoint and build the prompt from it. It governs every worker — codex and subagent alike — and a codex-less run keeps every block; skipping it dispatches implementers with no fence and no gates.
+Read `references/worker-prompts.md` before the first dispatch of any checkpoint and build the prompt from it. It governs every worker — codex and subagent alike — and a codex-less run keeps every block; skipping it dispatches implementers with no fence and no gates. Read `references/revalidation-loop.md` before the first fix round that follows a review.
 
 Adjudicate on the worker's final verdict — per-item status, deviations, the not-verified list, anything the designs did not account for, and any reach outside the fence.
 
 Read the derived ruleset file before building each worker prompt, and phrase the prompt per its rules for the family this checkpoint's actor belongs to. The blocks and their content do not change with the family.
 
-- Codex dispatches: additionally read `references/codex-dispatch.md` for invocation hygiene and the re-validation loop. Codex runs through the CLI only (`codex exec`); never through an MCP transport.
+- Codex dispatches: additionally read `references/codex-dispatch.md` for invocation hygiene. Codex runs through the CLI only (`codex exec`); never through an MCP transport.
 - Subagent spawns: set `subagent_type` to the duty definition the routing table names (`work-orchestrator:<definition>`), and pass the row's effective model and effort as the spawn's `model` and `effort` arguments on every spawn — the definitions pin neither, so an omitted argument runs on whatever the session supplies. Spawn the worker without a name — a named worker's final message does not arrive on its own. A checkpoint that genuinely needs a named worker states sending the final message as that worker's last action, inside its prompt's output contract (REPORT for implementers, OUT otherwise). When a worker finishes and its final message has not arrived, extract only the final assistant block from that worker's persisted transcript under `~/.claude/projects/<project-slug>/<session-id>/subagents/`; never read such a transcript whole. A worker's claim to have sent its final message never substitutes for the message itself. Every subagent dispatch carries the nested-subagent directive per `references/worker-prompts.md` §Nested subagents — the strategy's per-checkpoint declaration picks the form, and absent a declaration the form is spawn-none. Include the honesty and fail-hard directives the worker must follow; workers inherit nothing from the session. The orchestrator stays the sole file writer unless a checkpoint explicitly fences a worker's write scope.
 - Any result handed to the user mid-task carries an explicit per-item confirmation status (dual-confirmed / single-source / unverified); single-source and unverified items are labeled as such and never presented as final.
 
@@ -119,7 +122,11 @@ Check after every dispatch returns and whenever new information arrives between 
 
 ### Adapt strategy and announce the delta
 
-Revise the affected checkpoint assignments (actor, model, effort, order, scope) against the routing table. Announce the delta in the conversation — what changed, why, and what stays — before the next dispatch. Never continue silently on a changed plan. For a disputed or unconfirmable result, the escalation ladder is: a third worker, then direct orchestrator verification of that item — the only route by which the orchestrator verifies anything itself. Time pressure adapts scope, never verification: shrinking a checkpoint is announced like any other delta; skipping verification is not an available adaptation. Adaptation may also restore codex to remaining checkpoints; announce a proposed restoration as conditional on its pre-flight, which runs next. If results contradict the task's own premise, stop and surface to the user instead of adapting around it.
+Revise the affected checkpoint assignments (actor, model, effort, order, scope) against the routing table. Announce the delta in the conversation — what changed, why, and what stays — before the next dispatch. Never continue silently on a changed plan. For a disputed or unconfirmable result, the escalation ladder is: a third worker, then a tier-4 worker, then direct orchestrator verification of that item — the only route by which the orchestrator verifies anything itself. Time pressure adapts scope, never verification: shrinking a checkpoint is announced like any other delta; skipping verification is not an available adaptation. Adaptation may also restore codex to remaining checkpoints; announce a proposed restoration as conditional on its pre-flight, which runs next. If results contradict the task's own premise, stop and surface to the user instead of adapting around it.
+
+### Adaptation assigns a model the ruleset does not cover?
+
+When an adaptation assigns a model the ruleset file does not cover — a tier-4 escalation, or codex restored mid-run to a tier the ruleset lacks — take the yes branch into §Derive worker-prompt rules for the assigned models and derive rules for the uncovered models only. Otherwise execute the next strategy step.
 
 ### Verify and report
 
