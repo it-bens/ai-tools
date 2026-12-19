@@ -23,10 +23,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
   - `deviation.additional_triggers`: the deviation trigger list is the listed triggers only.
   - `sessions.topology` and `sessions.additional_triggers`: removed with the session skill.
 
+### Added
+
+- A tier mapping table in `references/model-routing.md` gives the concrete model behind each of four tiers for Claude and GPT; it is the routing's only place for model IDs, and routing rows name tiers. Tier 4 (`fable`, `gpt-6.3-astra`) is the top escalation rung and appears on no routing row.
+- `agents/review.md`: a review duty definition for one scope, dispatched with the review prompt blocks and permitting the Agent tool for opt-in nested delegation.
+- `references/revalidation-loop.md`: the re-validation loop moved out of the codex-only reference so every run reaches it, carrying its digraph, node sections, and the codex-less re-validation rule.
+
 ### Changed
 
 - `routing.codex_bias` is removed. The workflow's `codex_bias = codex-less requested?` decision is gone, so an available codex leads straight to the strategy node, and the strategy no longer declares a bias. The codex/claude implementer choice for a substantial batch of self-contained fixes is the strategy's own pick. A run without codex still passes through the codex-less consent check.
 - The fresh `codex exec` flag set is closed: `codex.extra_config` is removed, and an environment that seems to need another flag gets that addition announced as a deviation before dispatch.
+- Routing rows, closest-profile fallbacks, spawn guards, and escalation criteria name tiers instead of concrete models. A tier-4 dispatch is escalation-only from a tier-3 result on the same duty, defaults to `high` effort, and `max` is refused everywhere.
+- The codex-less review substitution dispatches `review` on Claude tier 2 at `high`, escalating a thin result to `review` on Claude tier 3 at `medium`; the verification rows stay on `adversarial-check`.
+- Re-validation is reachable from every run: `SKILL.md` reads `references/revalidation-loop.md` before the first fix round that follows a review, while codex resume mechanics stay in `codex-dispatch.md`.
+- Ruleset derivation runs per target model: an adaptation that assigns a model the ruleset file does not cover re-invokes Ruleset mode for the uncovered models and appends the result to the same file, routed by a new digraph diamond.
 
 ## [5.1.3] - 2026-12-16
 
