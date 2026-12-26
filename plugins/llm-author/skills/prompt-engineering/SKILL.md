@@ -54,7 +54,8 @@ digraph prompt_engineering {
     "STOP. Read the migration guide now" [shape=octagon, style=filled, fillcolor=red];
     "Migration mode: use per-model guide checklists, deliver before/after" [shape=box];
     "Distilled ruleset for the invoking session to author prompts from?" [shape=diamond];
-    "Ruleset mode: derive rules from the target-model guide and the session's artifact types" [shape=box];
+    "Ruleset mode: resolve target model, dispatch path, and artifact types" [shape=box];
+    "Ruleset mode: derive the rules from the read target-model guide" [shape=box];
     "Traditional prompt or LLM-targeted content?" [shape=diamond];
     "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" [shape=box];
     "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)" [shape=box];
@@ -74,16 +75,16 @@ digraph prompt_engineering {
 
     "Prompt request" -> "Refining a prompt already generated this conversation?";
     "Refining a prompt already generated this conversation?" -> "Refinement mode: ask what changes, deliver the full refined prompt" [label="yes"];
-    "Refinement mode: ask what changes, deliver the full refined prompt" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)";
+    "Refinement mode: ask what changes, deliver the full refined prompt" -> "Target model?";
     "Refining a prompt already generated this conversation?" -> "Migrating existing content between model versions?" [label="no"];
     "Migrating existing content between model versions?" -> "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" [label="yes"];
     "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" -> "STOP. Read the migration guide now" [label="no"];
     "STOP. Read the migration guide now" -> "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?";
     "Is the guide with this migration's per-model checklist\n(claude-5-guide or openai-gpt-guide) read in full?" -> "Migration mode: use per-model guide checklists, deliver before/after" [label="yes"];
-    "Migration mode: use per-model guide checklists, deliver before/after" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)";
+    "Migration mode: use per-model guide checklists, deliver before/after" -> "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?";
     "Migrating existing content between model versions?" -> "Distilled ruleset for the invoking session to author prompts from?" [label="no"];
-    "Distilled ruleset for the invoking session to author prompts from?" -> "Ruleset mode: derive rules from the target-model guide and the session's artifact types" [label="yes"];
-    "Ruleset mode: derive rules from the target-model guide and the session's artifact types" -> "Target model?";
+    "Distilled ruleset for the invoking session to author prompts from?" -> "Ruleset mode: resolve target model, dispatch path, and artifact types" [label="yes"];
+    "Ruleset mode: resolve target model, dispatch path, and artifact types" -> "Target model?";
     "Distilled ruleset for the invoking session to author prompts from?" -> "Traditional prompt or LLM-targeted content?" [label="no"];
     "Traditional prompt or LLM-targeted content?" -> "Phase 1: scope the prompt (purpose, audience, success criteria, platform, target model)" [label="traditional"];
     "Traditional prompt or LLM-targeted content?" -> "Phase 2: design strategy (techniques by complexity + target-model adaptation)\n(optional: references/techniques/, references/prompt-patterns/, examples/)" [label="LLM-targeted (skip Phase 1)"];
@@ -106,7 +107,8 @@ digraph prompt_engineering {
     "Gemini 3 -> gemini-3-guide (Deep Research -> gemini-3-deep-research-guide)" -> "Is the guide this branch names read in full?";
     "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)" [label="person: full wrapper, usage + testing"];
     "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" [label="process: body only, no wrapper"];
-    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" [label="invoking session: ruleset only"];
+    "Recipient: a person, a process a workflow dispatches it to, or the invoking session itself?" -> "Ruleset mode: derive the rules from the read target-model guide" [label="invoking session: ruleset only"];
+    "Ruleset mode: derive the rules from the read target-model guide" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?";
     "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" -> "STOP. Read that output-formats.md section now" [label="no"];
     "STOP. Read that output-formats.md section now" -> "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?";
     "Is the output-formats.md section this recipient names\n(13 dispatched prompts, 14 rulesets) read in full?" -> "Phase 3: deliver the artifact (format by type, recipient, and platform)\n(optional: other output-formats.md sections, examples/)" [label="yes"];
@@ -144,17 +146,15 @@ When the user is modifying a prompt that was previously generated in this conver
 - Ask a targeted question: "What specifically should change?"
 - Focus on the delta, not full re-specification
 - Preserve unchanged aspects of the original prompt
-- Deliver the complete refined prompt (not just the changes)
+- Deliver the complete refined prompt (not just the changes), after the target-model guide gate and the recipient gate.
 
 ### Ruleset Mode
 
-When an invoking session asks for the distilled prompt-authoring rules it will write to a session file and re-read at each later authoring step:
-
-- Resolve the target model, the dispatch path, and the artifact types the session will author; ask when any of the three is unstated.
-- Derive the rules from that target model's guide, and state each as a directive the session applies without reloading the guide.
-- Deliver the ruleset per `references/output-formats.md#14-session-scoped-rulesets`.
+When an invoking session asks for the distilled prompt-authoring rules it will write to a session file and re-read at each later authoring step: resolve the target model, the dispatch path, and the artifact types the session will author; ask when any of the three is unstated.
 
 **STOP. Do not deliver a ruleset before section 14 (Session-Scoped Rulesets) of `references/output-formats.md` is read in full in this session.** Read it now if it is not. This applies to every ruleset, however small. Recollection or a partial read does not count.
+
+Once the target-model guide is read, derive the rules from it, and state each as a directive the session applies without reloading the guide. Deliver the ruleset per `references/output-formats.md#14-session-scoped-rulesets`.
 
 ### Phase 2: Design Strategy
 
@@ -287,7 +287,7 @@ Claude 4 needs "above and beyond" behavior requested explicitly:
 
 When the user asks to migrate, re-tune, or update existing Claude 4 content (a prompt, skill, agent, or rules file) for Claude 5: diagnose and remove the carried-over Claude 4 scaffolding that now over-steers, rather than rewriting from scratch. Apply the re-tuning moves from the Claude 5 sections above: remove verification scaffolding when the target is Opus 5 (Fable 5 long-horizon runs keep it; Sonnet 5 keeps what it has; Sonnet 5.5 at `low` and Haiku 5.5 at `low`/`medium` take the guide's verification paragraph when they report code changes done without a check), soften aggressive triggers, give and cap subagent-delegation criteria, replace the 400-error API parameters (assistant prefill, `budget_tokens`, non-default `temperature`/`top_p`/`top_k`, and forced `tool_choice` on Opus 5.5, Sonnet 5.5, and Fable 5.1), plus, for LLM-targeted content, the "less is more" optimization principle. For Haiku 4.5 → Haiku 5.5, keep the prompt as it is, apply every item of the guide's Haiku 4.5 → Haiku 5.5 checklist, and tune prompt wording only for behavior you observe.
 
-For migrations between model versions, apply that guide's per-model checklist. Deliver a before/after so each change and its rationale stay visible. For the before/after template, read `references/output-formats.md#10-claude-4-to-claude-5-migrations`, and for worked transformations `examples/claude-4-to-5-migration.md`; whether you need them is your call.
+For migrations between model versions, apply that guide's per-model checklist, then pass through the recipient gate. Deliver a before/after so each change and its rationale stay visible. For the before/after template, read `references/output-formats.md#10-claude-4-to-claude-5-migrations`, and for worked transformations `examples/claude-4-to-5-migration.md`; whether you need them is your call.
 
 ## GPT-6 / GPT-5.6 (OpenAI) Adaptation (When Requested)
 

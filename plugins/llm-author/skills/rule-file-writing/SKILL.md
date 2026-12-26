@@ -108,7 +108,7 @@ Two fixed passes. No third pass — if the user wants more, they re-invoke.
 
 ### Pass 2: Structural Alignment
 
-**STOP. Do not scan or edit anything before `references/techniques.md` and `references/three-angle-pattern.md` are both read in full in this session.** Read them now if they are not. This applies to every rule file, however small. Recollection or a partial read does not count.
+**STOP. Do not begin Pass 2 before `references/techniques.md` and `references/three-angle-pattern.md` are both read in full in this session.** Read them now if they are not. This applies to every rule file, however small. Recollection or a partial read does not count.
 
 1. Run the Pass 2 scan checklist from `techniques.md` (family-pattern order, front-loaded decision gate, code-block framing, WHY clauses, explicit gate conditions).
 2. Apply the three-angle check. Add missing angles only to bypass-prone rules, never to non-rationalizable ones.

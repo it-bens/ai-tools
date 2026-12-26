@@ -96,7 +96,7 @@ Reread the draft as the receiver — a session that knows only what the prompt s
 
 **STOP. Do not check any referent before `references/referent-verification.md` is read in full in this session.** Read it now if it is not. This applies to every handoff, however short. Recollection of its rule or a partial read does not count.
 
-Read `references/referent-verification.md`, then apply its rule to every referent the draft cites.
+Apply the rule from `references/referent-verification.md` to every referent the draft cites.
 
 Take every commit hash, file path, class or symbol name, line number, and test count from this session's context, and write the exact value — not a vague placeholder ("the config file") and not an invented one that merely looks right. A referent this session has not itself verified — a path, symbol, or enumerated set written from recollection — is marked for the receiver to confirm rather than presented as fact. For anything this session does not hold, the prompt must tell the receiver how to obtain it — run the command, read the file. If you find a placeholder, an invented value, a set re-typed from a named source, or an unmarked recollection, send the draft back through prompt-engineering to fix it.
 
