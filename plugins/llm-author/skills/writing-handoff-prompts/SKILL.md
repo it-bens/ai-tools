@@ -1,6 +1,6 @@
 ---
 name: writing-handoff-prompts
-version: 3.16.0
+version: 3.17.0
 description: Use when the user explicitly asks to write a handoff prompt for a fresh, new, separate, or other session — for example to start a spec's implementation, apply review or report fixes, turn review findings into a change proposal, or continue work — in a session that will have none of this session's context. Invoke on such an explicit request or when an invoking workflow's step calls for a handoff body to dispatch — never proactively otherwise. Produces a self-contained handoff prompt (every needed fact stated inline or reachable by an explicit file reference; the work type, branch, commit and verification policy, and scope deduced from context), then offers to save it to a file or copy it to the clipboard — or, when a workflow step invoked it for a body to dispatch, hands the finished prompt back to that workflow instead of asking.
 model: sonnet
 user-invocable: false
@@ -15,8 +15,12 @@ The receiving session starts with **zero context**: everything it needs must be 
 digraph handoff {
   start    [shape=doublecircle, label="User asks for a handoff prompt,\nor a workflow step calls for one"];
   deduce   [shape=box, label="Deduce the contextual requirements\n(work, sources, branch, commits, verify,\nscope, what's settled, what's uncertain)"];
+  pe_gate  [shape=diamond, label="Is prompt-engineering (llm-author) loaded\nin this session, its SKILL.md read in full?"];
+  pe_stop  [shape=octagon, style=filled, fillcolor=red, label="STOP. Load prompt-engineering now"];
   craft    [shape=box, label="Craft the prompt with\nprompt-engineering (llm-author)"];
   ctx      [shape=diamond, label="Does it stand alone for a zero-context\nreader — every fact inline or in a named file?"];
+  rv_gate  [shape=diamond, label="Is references/referent-verification.md\nread in full in this session?"];
+  rv_stop  [shape=octagon, style=filled, fillcolor=red, label="STOP. Read it now"];
   val      [shape=diamond, label="Is every value concrete — no placeholders,\nno invented referents, no set re-typed from\na named source — and every referent\nthis session did not verify marked as such?"];
   fix      [shape=box, label="Send it back through prompt-engineering\nwith the gap named"];
   caller   [shape=diamond, label="Invoked by a workflow step\nfor a body to dispatch?"];
@@ -25,10 +29,17 @@ digraph handoff {
   deliver  [shape=box, label="Write the file or copy to the clipboard\nper the answer"];
   done     [shape=doublecircle, label="Done"];
 
-  start -> deduce -> craft -> ctx;
+  start -> deduce -> pe_gate;
+  pe_gate -> pe_stop [label="no"];
+  pe_stop -> pe_gate;
+  pe_gate -> craft [label="yes"];
+  craft -> ctx;
   ctx -> fix [label="no"];
   fix -> craft;
-  ctx -> val [label="yes"];
+  ctx -> rv_gate [label="yes"];
+  rv_gate -> rv_stop [label="no"];
+  rv_stop -> rv_gate;
+  rv_gate -> val [label="yes"];
   val -> fix [label="no"];
   val -> caller [label="yes"];
   caller -> return [label="yes"];
@@ -73,6 +84,8 @@ This is the specification you hand to the crafting skill. Include each section t
 
 ## Craft it with prompt-engineering
 
+**STOP. Do not draft anything before the `prompt-engineering` (llm-author) skill is loaded in this session and its SKILL.md is read in full.** Load it now if it is not. This applies to every handoff, however short. Applying its rules from memory or from a partial read does not count.
+
 Invoke the `prompt-engineering` (llm-author) skill to write the prompt. Give it as the specification: the dimensions you deduced and the section list above, plus these two standing constraints it must honor — the prompt stands alone for a zero-context reader, and every value in it is concrete, with every referent this session did not verify marked as such. Take its output as the draft, then run the two checks below.
 
 ## Make it stand alone for a zero-context reader
@@ -81,7 +94,9 @@ Reread the draft as the receiver — a session that knows only what the prompt s
 
 ## Write concrete, real values
 
-Read `references/referent-verification.md`, then apply its rule to every referent the draft cites.
+**STOP. Do not check any referent before `references/referent-verification.md` is read in full in this session.** Read it now if it is not. This applies to every handoff, however short. Recollection of its rule or a partial read does not count.
+
+Apply the rule from `references/referent-verification.md` to every referent the draft cites.
 
 Take every commit hash, file path, class or symbol name, line number, and test count from this session's context, and write the exact value — not a vague placeholder ("the config file") and not an invented one that merely looks right. A referent this session has not itself verified — a path, symbol, or enumerated set written from recollection — is marked for the receiver to confirm rather than presented as fact. For anything this session does not hold, the prompt must tell the receiver how to obtain it — run the command, read the file. If you find a placeholder, an invented value, a set re-typed from a named source, or an unmarked recollection, send the draft back through prompt-engineering to fix it.
 

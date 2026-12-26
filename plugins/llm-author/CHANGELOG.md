@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.17.0] - 2026-12-19
+
+### Changed
+
+- Every reference read and every load of another skill in the five skills is either required or optional. A required read has a bold STOP paragraph at its step and a matching stop gate in the skill's digraph: `writing-handoff-prompts` and `writing-session-feedback` load `prompt-engineering (llm-author)` in full before drafting, and `writing-handoff-prompts` reads `references/referent-verification.md` in full before the value check; `rule-file-writing` reads the rules-file skeleton before drafting, `essential-vs-ballast.md` before Pass 1, and `techniques.md` and `three-angle-pattern.md` before Pass 2; `prompt-engineering` reads the target-model guide on the Claude 4, GPT, GLM 4.7 and Gemini 3 paths, `claude-5-guide.md` for a Claude 5 ruleset or a Sonnet 5.5 or Haiku 5.5 target, the per-model checklist guide before a migration, and section 13 or 14 of `output-formats.md` before delivering a dispatched prompt or a ruleset. Every other pointer, including `claude-5-guide.md` for other Claude 5 targets, the technique and pattern deep dives, and the examples, is marked optional
+
 ## [3.16.0] - 2026-12-18
 
 ### Added

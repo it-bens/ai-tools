@@ -60,6 +60,15 @@ When updating the skill, consult `docs/` for authoritative information, then dis
 
 Examples are ready-to-use templates that the active coding assistant can reference or adapt when helping users. They demonstrate concrete output formats, not teaching material.
 
+## Read Instructions in Skills
+
+Every instruction in a skill to read a reference file or load another skill takes exactly one of two forms at its point of use.
+
+- **Required**, when the step produces a wrong result without the file's content. The prose at the step is a bold stop paragraph: `**STOP. Do not <next action> before <file or skill> is read in full in this session.** Read it now if it is not. This applies to every run, however small. Recollection or a partial read does not count.` The digraph gets a diamond `<file> read in full?` whose `no` edge leads to a red octagon (`shape=octagon, style=filled, fillcolor=red`) `STOP. Read <file> now` that loops back to the diamond, and whose `yes` edge leads to the step. A read required on one branch only sits on that branch, so the gate needs no condition of its own.
+- **Optional**, everything else. The prose is one line: `For <topic> in more depth, read <file>; whether you need it is your call.` The digraph gets no gate; the step node's label names the file, for example `(optional: references/techniques/)`.
+
+Agents often skip a required read that lacks the gate, however the instruction is worded or placed. Do not soften a required read into a plain "read" or "see" line, and do not add conditions or decision tables to the two forms.
+
 ## Extending the Skill
 
 ### Adding New Techniques
